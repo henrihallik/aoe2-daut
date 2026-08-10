@@ -1,8 +1,8 @@
 # Daut
 
-`Daut` is an unconventional competitive 1v1 hybrid map for Age of Empires II: Definitive Edition. The entire playable island forms a smiling portrait of DauT when viewed at full-map zoom in CaptureAge.
+`Daut` is an unconventional competitive 1v1 hybrid map for Age of Empires II: Definitive Edition. Its playable terrain forms an upright, smiling portrait of DauT on the built-in AoE2 minimap.
 
-Players begin at mirrored ear positions with the required 9-villager tournament start. The open face provides the direct land battlefield, while the pine hair and salt-and-pepper beard are ordinary harvestable woodlines that can become alternate attack routes. A navigable water ring supports docks and naval counterplay. Five relics mark both eyes, both raised cheeks, and the central nose.
+The current `v0.2.0` build replaces the original symbolic face with a 25 x 27 photo-derived terrain raster. It also compensates for AoE2's diamond minimap projection, so the head appears straight instead of rotated 45 degrees. This is a runtime-test candidate until its generated minimap has been checked in the live game.
 
 ## Download
 
@@ -12,7 +12,7 @@ Download [`Daut.rms`](./Daut.rms) and place it in:
 %USERPROFILE%\Games\Age of Empires 2 DE\<player-id>\resources\_common\random-map-scripts\
 ```
 
-On GeForce NOW, use the same in-session path that exposes the game profile files.
+On GeForce NOW, use the same in-session profile path.
 
 ## Intended Settings
 
@@ -23,50 +23,60 @@ On GeForce NOW, use the same in-session path that exposes the game profile files
 - Starting age: Dark Age
 - Victory: Standard or Conquest
 
-This is deliberately a 1v1-only competition design. Additional player slots are not supported.
+This competition design supports exactly two players.
+
+## Portrait Construction
+
+- A 25-column by 27-row terrain mosaic is sampled from the supplied frontal portrait and manually curated around the eyes, nose, moustache, teeth, smile, and jaw.
+- Screen-space portrait pixels are mapped to RMS coordinates with `x = 50 + 1.5u + 2.8v` and `y = 50 - 1.5u + 2.8v`.
+- That inverse projection maps portrait vertical to the map's northwest-southeast axis and portrait horizontal to its southwest-northeast axis.
+- The coastline, hair coverage, and start clearings are mirrored for competitive fairness. Interior facial tones preserve useful asymmetry from the reference.
+- The original photograph is not included in the repository.
+
+Regenerate the RMS and SVG reference after editing the raster:
+
+```bash
+node tools/generate-portrait.mjs
+```
 
 ## Competitive Layout
 
-- Two horizontally mirrored player starts, independent of player color
+- Two projected ear starts that swap player colors independently
 - 9 villagers, one Town Center, two houses, and one scout per player
 - 8 sheep, 2 boar, 4 deer, and 6 berries per player
 - 15 gold and 9 stone per player across home, secondary, and forward bands
-- 8 emergency stragglers plus large harvestable hair and beard forests
+- Two 60-tree hair groups, 8 emergency stragglers, and one villager-placement anchor per player
 - 4 shore fish and 6 deep fish per player
-- 5 fixed central relics
-- No triggers, XS, custom includes, capturable buildings, scripted income, or unit/building attribute changes
+- Dockable shallow water around the face, with decorative deep-water patches
+- 5 fixed relics on the eyes, nose, and smile corners
+- No elevation, triggers, XS, custom includes, scripted income, capturable buildings, or unit/building attribute changes
 
-## Strategic Identity
-
-- **Open face:** the eyes, cheeks, and nose create several direct land fronts.
-- **Choppable frame:** hair and beard provide the principal wood economy and open new late-game lanes as they are harvested.
-- **Naval ring:** both ear starts can dock, raid the opposite coast, or contest fish without making water mandatory.
-- **DauT objective:** the raised nose is the most central high ground and an obvious castle position.
-- **Five-feature relic layout:** relic control pulls armies across both eyes, both cheeks, and the nose rather than stacking value in one spot.
+The open face supports direct land aggression. The hair is the shared high-value wood region, while the surrounding water enables docks, fishing, transport play, and naval counterattacks without making water mandatory.
 
 ## Validation
 
-Run the map-specific validator with Node.js:
+Run both generated-artifact and map-contract checks with:
 
 ```bash
+node tools/generate-portrait.mjs --check
 node tools/validate-rms.mjs
 ```
 
-The validator checks RMS structure, fixed map size, terrain safety, all 44 authored lands, horizontal symmetry, the recognizable head silhouette, the upturned smile and teeth geometry, player starts, resources, fish, relics, and prohibited gameplay modifications.
+The validator reconstructs all portrait scanlines, verifies their inverse-isometric endpoints, checks the upright symmetric silhouette and identity landmarks, validates the 9-villager economy, and rejects the elevation and hazardous terrain choices that caused earlier runtime failures.
 
-Static validation cannot prove Definitive Edition runtime behavior or portrait readability. Complete the in-game checklist in [`submission/runtime-test-checklist.md`](submission/runtime-test-checklist.md) before submitting the map.
+Static checks cannot reproduce the Definitive Edition map generator or prove that the minimap colors retain the intended likeness. The live-game checklist in [`submission/runtime-test-checklist.md`](submission/runtime-test-checklist.md) includes an unlabeled recognition test before this candidate can be called submission-ready.
 
 ## Submission Assets
 
 - [`submission/discord-submission.txt`](submission/discord-submission.txt): compact competition post
-- [`submission/layout-reference.png`](submission/layout-reference.png): original design diagram, not an in-game screenshot
-- [`submission/runtime-test-checklist.md`](submission/runtime-test-checklist.md): runtime and seed checks
+- [`submission/layout-reference.png`](submission/layout-reference.png): generated design reference, not an in-game screenshot
+- [`submission/runtime-test-checklist.md`](submission/runtime-test-checklist.md): runtime, recognition, and seed checks
 - [`submission/screenshots/README.md`](submission/screenshots/README.md): required screenshot plan
 - [`submission/validation-report.md`](submission/validation-report.md): recorded static checks
 
 ## Portrait Note
 
-The terrain portrait is an original, deliberately simplified fan tribute based on DauT's familiar public appearance. No source photograph is included or redistributed. The map is not affiliated with or endorsed by DauT, Microsoft, World's Edge, CaptureAge, or The Garrison.
+The terrain portrait is an original simplified fan tribute based on DauT's public appearance. It is not affiliated with or endorsed by DauT, Microsoft, World's Edge, or The Garrison.
 
 ## License
 

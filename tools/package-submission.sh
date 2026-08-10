@@ -4,12 +4,12 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 DIST_DIR="$ROOT_DIR/dist"
 RMS_SOURCE="$ROOT_DIR/Daut.rms"
-RMS_RELEASE="$DIST_DIR/Daut-Garrison-2026-v0.1.0.rms"
-ARCHIVE="$DIST_DIR/Daut-Garrison-2026-v0.1.0.zip"
+RMS_RELEASE="$DIST_DIR/Daut-Garrison-2026-v0.2.0.rms"
+ARCHIVE="$DIST_DIR/Daut-Garrison-2026-v0.2.0.zip"
 SCREENSHOT_DIR="$ROOT_DIR/submission/screenshots"
 SCREENSHOTS=(
-    "$SCREENSHOT_DIR/01-captureage-overview.png"
-    "$SCREENSHOT_DIR/02-smile-and-nose.png"
+    "$SCREENSHOT_DIR/01-minimap-overview.png"
+    "$SCREENSHOT_DIR/02-full-map-overview.png"
     "$SCREENSHOT_DIR/03-ear-start.png"
     "$SCREENSHOT_DIR/04-hybrid-routes.png"
 )

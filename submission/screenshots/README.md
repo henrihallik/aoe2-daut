@@ -1,10 +1,10 @@
 # Required In-Game Screenshots
 
-The competition asks for a few screenshots. The layout reference is not a substitute for these.
+The competition asks for a few screenshots. The generated layout reference is not a substitute for live AoE2 images.
 
-1. `01-captureage-overview.png`: complete map at CaptureAge full-map zoom, with the smiling face immediately readable.
-2. `02-smile-and-nose.png`: closer view showing raised cheeks, nose ridge, moustache, white teeth, and the upturned lower mouth.
-3. `03-ear-start.png`: one player start showing the Town Center, 9 villagers, nearby food, hair woodline, beard woodline, and dockable coast.
-4. `04-hybrid-routes.png`: gameplay view showing the open central land route and ships using the surrounding water ring.
+1. `01-minimap-overview.png`: an enlarged crop of the built-in AoE2 minimap where the upright smiling DauT portrait is immediately readable.
+2. `02-full-map-overview.png`: the complete All Visible map showing how the portrait terrain forms the playable island and surrounding water.
+3. `03-ear-start.png`: one player start showing the Town Center, 9 villagers, nearby food, access to wood, and dockable coast.
+4. `04-hybrid-routes.png`: a gameplay view showing the direct land route across the face and ships using the surrounding water.
 
-Use 1920 x 1080 or smaller PNG files. Hide unrelated desktop UI, keep the minimap visible in at least one image, and do not use the SVG/PNG design diagram as an in-game screenshot.
+Use 1920 x 1080 or smaller PNG files. Hide unrelated desktop UI, keep the built-in minimap visible in at least one full screenshot, and do not submit the SVG/PNG design diagram as an in-game screenshot.

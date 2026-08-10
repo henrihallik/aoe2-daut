@@ -3,13 +3,26 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
+import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const rmsPath = process.argv[2]
-  ? resolve(process.cwd(), process.argv[2])
-  : resolve(here, "../Daut.rms");
+const root = resolve(here, "..");
+const rmsPath = process.argv[2] ? resolve(process.cwd(), process.argv[2]) : resolve(root, "Daut.rms");
+const generatorPath = resolve(here, "generate-portrait.mjs");
 const source = readFileSync(rmsPath, "utf8");
+
+if (rmsPath === resolve(root, "Daut.rms")) {
+  const generated = spawnSync(process.execPath, [generatorPath, "--check"], {
+    cwd: root,
+    encoding: "utf8",
+  });
+  assert.equal(
+    generated.status,
+    0,
+    `generated artifacts are stale:\n${generated.stderr || generated.stdout}`,
+  );
+}
 
 function stripComments(input) {
   let depth = 0;
@@ -66,10 +79,32 @@ function blocksFor(command, text, hasName = true) {
   return blocks;
 }
 
+function connectionBlocks(text) {
+  const blocks = [];
+  const pattern = /\bcreate_connect_land_zones\s+([^\s{}]+)\s+([^\s{}]+)\s*\{/g;
+  let match;
+
+  while ((match = pattern.exec(text)) !== null) {
+    const open = text.indexOf("{", match.index);
+    const { body, end } = readBlock(text, open, `connection ${match[1]} ${match[2]}`);
+    blocks.push({ from: match[1], to: match[2], body });
+    pattern.lastIndex = end;
+  }
+
+  return blocks;
+}
+
 function valuesFor(attribute, text) {
-  return [
-    ...text.matchAll(new RegExp(`\\b${attribute}\\s+([^\\s{}]+)`, "g")),
-  ].map((match) => match[1]);
+  return [...text.matchAll(new RegExp(`\\b${attribute}\\s+([^\\s{}]+)`, "g"))].map(
+    (match) => match[1],
+  );
+}
+
+function tuplesFor(attribute, text, width) {
+  const captures = Array.from({ length: width }, () => "([^\\s{}]+)").join("\\s+");
+  return [...text.matchAll(new RegExp(`\\b${attribute}\\s+${captures}`, "g"))].map((match) =>
+    match.slice(1, width + 1),
+  );
 }
 
 function valueFor(attribute, text) {
@@ -77,8 +112,8 @@ function valueFor(attribute, text) {
 }
 
 function pairFor(attribute, text) {
-  const match = text.match(new RegExp(`\\b${attribute}\\s+(-?\\d+)\\s+(-?\\d+)`));
-  return match ? [Number(match[1]), Number(match[2])] : undefined;
+  const pair = tuplesFor(attribute, text, 2)[0];
+  return pair?.map(Number);
 }
 
 function objectQuantity(block) {
@@ -94,17 +129,24 @@ function totalFor(name, blocks) {
     .reduce((total, block) => total + objectQuantity(block), 0);
 }
 
-function landWithId(lands, id) {
-  const matches = lands.filter((block) => valueFor("land_id", block.body) === id);
-  assert.equal(matches.length, 1, `${id} must identify exactly one land`);
-  return matches[0];
+function extractPortraitRows(text) {
+  const marker = "Photo-derived 25 x 27 portrait raster (periods are navigable water):";
+  const start = text.indexOf(marker);
+  assert.ok(start >= 0, "portrait raster marker is missing");
+  const end = text.indexOf("Portrait traits encoded at spectator scale:", start);
+  assert.ok(end > start, "portrait raster terminator is missing");
+  return text
+    .slice(start + marker.length, end)
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean);
 }
 
 const code = stripComments(source);
 
 assert.ok(!code.includes("//"), "RMS does not support // comments");
-assert.ok(!code.includes("#include"), "custom includes do not transfer in lobbies");
-assert.ok(!code.includes("\r"), "source must use LF line endings");
+assert.ok(!code.includes("#include"), "custom includes do not transfer with the RMS");
+assert.ok(!source.includes("\r"), "source must use LF line endings");
 
 let braceDepth = 0;
 for (const character of code) {
@@ -128,32 +170,26 @@ for (const match of code.matchAll(/\b(start_random|end_random|if|elseif|else|end
 }
 assert.deepEqual(controlStack, [], "unclosed conditional or random block");
 
-const expectedSections = [
-  "PLAYER_SETUP",
-  "LAND_GENERATION",
-  "ELEVATION_GENERATION",
-  "TERRAIN_GENERATION",
-  "CONNECTION_GENERATION",
-  "OBJECTS_GENERATION",
-];
 assert.deepEqual(
   [...code.matchAll(/<([A-Z_]+)>/g)].map((match) => match[1]),
-  expectedSections,
+  [
+    "PLAYER_SETUP",
+    "LAND_GENERATION",
+    "ELEVATION_GENERATION",
+    "TERRAIN_GENERATION",
+    "CONNECTION_GENERATION",
+    "OBJECTS_GENERATION",
+  ],
   "sections are missing or out of order",
 );
 
-assert.match(code, /\bdirect_placement\b/, "fixed ear starts require direct placement");
+assert.match(code, /\bdirect_placement\b/, "fixed projected starts require direct placement");
 assert.match(code, /\bbehavior_version\s+2\b/, "behavior_version 2 is required");
 assert.match(code, /\boverride_map_size\s+120\b/, "the portrait requires a 120-tile canvas");
-assert.match(code, /\bai_info_map_type\s+RIVERS\s+0\s+0\s+0\b/, "AI must recognize the hybrid layout");
-assert.match(code, /\bbase_terrain\s+SEA_WATER\b/, "the water ring must remain the base terrain");
-assert.ok(/\bbase_elevation\b/.test(code), "raised cheeks and nose require base_elevation");
-assert.ok(!/\bcreate_elevation\b/.test(code), "random hills would distort the portrait");
-assert.equal(
-  [...code.matchAll(/\bcreate_connect_land_zones\b/g)].length,
-  0,
-  "generated roads would paint across the facial features",
-);
+assert.match(code, /\bai_info_map_type\s+RIVERS\s+0\s+0\s+0\b/, "AI must recognize the hybrid map");
+assert.match(code, /\bbase_terrain\s+WATER_RING\b/, "dockable water must be the base terrain");
+assert.ok(!/\bbase_elevation\b/.test(code), "authored elevation previously caused runtime instability");
+assert.ok(!/\bcreate_elevation\b/.test(code), "elevation would distort the portrait and pathing");
 
 const constants = new Map();
 for (const match of code.matchAll(/#const\s+([A-Z0-9_]+)\s+(-?\d+)/g)) {
@@ -161,26 +197,39 @@ for (const match of code.matchAll(/#const\s+([A-Z0-9_]+)\s+(-?\d+)/g)) {
   constants.set(match[1], Number(match[2]));
 }
 
-for (const [name, value] of [
+const expectedConstants = new Map([
+  ["WATER_RING", 1],
+  ["AUTO_BEACH", 2],
+  ["DEEP_WATER_RING", 22],
   ["FACE_GROUND", 14],
+  ["FACE_SHADOW", 6],
+  ["FACE_LIGHT", 79],
   ["CHEEK_GROUND", 41],
-  ["NOSE_GROUND", 42],
-  ["SEA_WATER", 23],
-  ["SEA_DEEP", 22],
   ["HAIR_FOREST", 19],
-  ["BEARD_FOREST", 106],
-  ["BROW_GROUND", 40],
-  ["EYE_WHITE", 32],
-  ["TEETH_WHITE", 74],
-  ["MOUTH_GROUND", 40],
+  ["BLACK_DETAIL", 129],
+  ["WHITE_DETAIL", 35],
+  ["LIP_GROUND", 25],
+  ["STUBBLE_GROUND", 76],
   ["START_HERDABLE", 594],
   ["START_LUREABLE", 48],
   ["START_HUNTABLE", 65],
   ["START_TREE", 349],
   ["HARBOR_FISH", 457],
-  ["DECORATIVE_ROCK", 623],
-]) {
-  assert.equal(constants.get(name), value, `${name} must keep terrain/object ID ${value}`);
+  ["LEFT_HOME_ID", 101],
+  ["RIGHT_HOME_ID", 102],
+  ["LEFT_EYE_ID", 201],
+  ["RIGHT_EYE_ID", 202],
+  ["NOSE_ID", 203],
+  ["LEFT_SMILE_ID", 204],
+  ["RIGHT_SMILE_ID", 205],
+  ["LEFT_HOME_ZONE", 11],
+  ["RIGHT_HOME_ZONE", 12],
+  ["OBJECTIVE_ZONE", 20],
+  ["TC_AREA", 10000],
+  ["VILLAGER_AREA", 10010],
+]);
+for (const [name, value] of expectedConstants) {
+  assert.equal(constants.get(name), value, `${name} must keep ID ${value}`);
 }
 
 for (const forbidden of [
@@ -201,32 +250,34 @@ for (const forbidden of [
   assert.ok(!new RegExp(`\\b${forbidden}\\b`).test(code), `forbidden mechanic ${forbidden}`);
 }
 
-const terrainValues = [
+const terrainAliases = [
+  "WATER_RING",
+  "AUTO_BEACH",
+  "DEEP_WATER_RING",
   "FACE_GROUND",
+  "FACE_SHADOW",
+  "FACE_LIGHT",
   "CHEEK_GROUND",
-  "NOSE_GROUND",
-  "SEA_WATER",
-  "SEA_DEEP",
   "HAIR_FOREST",
-  "BEARD_FOREST",
-  "BROW_GROUND",
-  "EYE_WHITE",
-  "TEETH_WHITE",
-  "MOUTH_GROUND",
-].map((name) => constants.get(name));
-assert.ok(!terrainValues.includes(45), "terrain 45 changes building damage");
-assert.ok(!terrainValues.includes(47), "terrain 47 has known pathfinding defects");
+  "BLACK_DETAIL",
+  "WHITE_DETAIL",
+  "LIP_GROUND",
+  "STUBBLE_GROUND",
+];
+const terrainIds = terrainAliases.map((name) => constants.get(name));
+assert.ok(!terrainIds.includes(45), "terrain 45 changes building damage");
+assert.ok(!terrainIds.includes(47), "terrain 47 has known pathfinding defects");
+assert.equal(constants.get("BLACK_DETAIL"), 129, "dark detail must use safe black-walkable terrain");
+assert.equal(constants.get("WATER_RING"), 1, "the surrounding water must remain dockable");
 
-const effects = [...code.matchAll(/\beffect_amount\s+([^\n]+)/g)].map((match) =>
-  match[1].trim(),
-);
+const effects = [...code.matchAll(/\beffect_amount\s+([^\n]+)/g)].map((match) => match[1].trim());
 assert.deepEqual(
   effects.sort(),
   [
     "MOD_RESOURCE AMOUNT_STARTING_FOOD ATTR_ADD -100",
     "MOD_RESOURCE AMOUNT_STARTING_WOOD ATTR_ADD -30",
   ].sort(),
-  "only the established 9-villager resource adjustments are allowed",
+  "only the 9-villager starting-resource adjustments are allowed",
 );
 
 const randomBlocks = [...code.matchAll(/\bstart_random\b([\s\S]*?)\bend_random\b/g)].map(
@@ -235,156 +286,227 @@ const randomBlocks = [...code.matchAll(/\bstart_random\b([\s\S]*?)\bend_random\b
 assert.equal(randomBlocks.length, 1, "only the independent player-side swap may be random");
 assert.deepEqual(valuesFor("percent_chance", randomBlocks[0]), ["50", "50"]);
 
-const lands = blocksFor("create_land", code, false);
-const landsByTerrain = (terrain) =>
-  lands.filter((block) => valueFor("terrain_type", block.body) === terrain);
-
-assert.equal(lands.length, 44, "the portrait requires exactly 44 authored lands");
-for (const [terrain, expected] of [
-  ["FACE_GROUND", 12],
-  ["HAIR_FOREST", 5],
-  ["BEARD_FOREST", 10],
-  ["CHEEK_GROUND", 2],
-  ["NOSE_GROUND", 2],
-  ["BROW_GROUND", 4],
-  ["EYE_WHITE", 2],
-  ["MOUTH_GROUND", 6],
-  ["TEETH_WHITE", 1],
-]) {
-  assert.equal(landsByTerrain(terrain).length, expected, `${terrain} land count drifted`);
-}
-
-const landsByPosition = new Map();
-for (const block of lands) {
-  const position = pairFor("land_position", block.body);
-  assert.ok(position, "every portrait land requires a fixed position");
-  const key = position.join(",");
-  assert.ok(!landsByPosition.has(key), `duplicate land position ${key}`);
-  landsByPosition.set(key, block);
-  assert.equal(valueFor("land_percent", block.body), "100", `${key} must fill its bounds`);
-  assert.equal(valueFor("border_fuzziness", block.body), "100", `${key} must respect its bounds`);
-  assert.equal(valueFor("clumping_factor", block.body), "100", `${key} must remain compact`);
-  assert.equal(valueFor("other_zone_avoidance_distance", block.body), "0", `${key} may not drift`);
-}
-
-/* Every land has an exact horizontal mirror; central lands mirror themselves. */
-for (const [position, block] of landsByPosition) {
-  const [x, y] = position.split(",").map(Number);
-  const left = Number(valueFor("left_border", block.body));
-  const right = Number(valueFor("right_border", block.body));
-  const top = Number(valueFor("top_border", block.body));
-  const bottom = Number(valueFor("bottom_border", block.body));
-  assert.ok(x >= left && x <= 100 - right, `${position} is outside its horizontal bounds`);
-  assert.ok(y >= top && y <= 100 - bottom, `${position} is outside its vertical bounds`);
-
-  const partnerPosition = `${100 - x},${y}`;
-  const partner = landsByPosition.get(partnerPosition);
-  assert.ok(partner, `${position} lacks horizontal partner ${partnerPosition}`);
-  for (const attribute of [
-    "terrain_type",
-    "land_percent",
-    "base_size",
-    "border_fuzziness",
-    "clumping_factor",
-    "other_zone_avoidance_distance",
-    "base_elevation",
-  ]) {
+const rows = extractPortraitRows(source);
+assert.equal(rows.length, 27, "portrait must contain exactly 27 screen-space rows");
+for (const [index, row] of rows.entries()) {
+  assert.equal(row.length, 25, `portrait row ${index} must contain exactly 25 columns`);
+  assert.match(row, /^[.SDLCHKWRB]+$/, `portrait row ${index} contains an unknown tone`);
+  for (let column = 0; column < row.length; column += 1) {
     assert.equal(
-      valueFor(attribute, partner.body),
-      valueFor(attribute, block.body),
-      `${position} and ${partnerPosition} differ on ${attribute}`,
+      row[column] === ".",
+      row[row.length - 1 - column] === ".",
+      `portrait coastline is asymmetric at row ${index}, column ${column}`,
+    );
+    if (row[column] === "H") {
+      assert.equal(row[row.length - 1 - column], "H", `hair access is asymmetric at row ${index}`);
+    }
+  }
+}
+
+const minU = -12;
+const minV = -14;
+const pixel = (u, v) => rows[v - minV][u - minU];
+assert.deepEqual(
+  rows.slice(0, 5).map((row) => [...row].filter((value) => value === "H").length),
+  [7, 13, 17, 19, 21],
+  "short rounded hair cap drifted",
+);
+for (const v of [0, 1, 2]) {
+  for (const u of [-10, -9, 9, 10]) {
+    assert.equal(pixel(u, v), "S", `projected ear pad ${u},${v} must remain open face terrain`);
+  }
+}
+assert.equal(rows[-minV].includes("KWB"), true, "left eye landmark is missing");
+assert.equal(rows[-minV].includes("BWK"), true, "right eye landmark is missing");
+assert.equal(pixel(0, 7), "W", "central tooth line is missing");
+assert.equal(pixel(0, 8), "R", "central lower lip is missing");
+assert.deepEqual(
+  rows.slice(-3).map((row) => [...row].filter((value) => value !== ".").length),
+  [17, 15, 11],
+  "rounded jaw and chin silhouette drifted",
+);
+
+const rasterRuns = [];
+for (let rowIndex = 0; rowIndex < rows.length; rowIndex += 1) {
+  const row = rows[rowIndex];
+  let column = 0;
+  while (column < row.length) {
+    if (row[column] === ".") {
+      column += 1;
+      continue;
+    }
+    const start = column;
+    const value = row[column];
+    while (column + 1 < row.length && row[column + 1] === value) column += 1;
+    rasterRuns.push({
+      value,
+      v: minV + rowIndex,
+      fromU: minU + start,
+      toU: minU + column,
+    });
+    column += 1;
+  }
+}
+assert.equal(rasterRuns.length, 201, "photo-derived portrait run count drifted");
+
+for (const [index] of rasterRuns.entries()) {
+  const prefix = `RASTER_${String(index + 1).padStart(3, "0")}`;
+  assert.equal(constants.get(`${prefix}_A_ZONE`), 1000 + index * 2, `${prefix}_A_ZONE drifted`);
+  assert.equal(constants.get(`${prefix}_B_ZONE`), 1001 + index * 2, `${prefix}_B_ZONE drifted`);
+}
+assert.equal(
+  [...constants.keys()].filter((name) => /^RASTER_\d{3}_[AB]_ZONE$/.test(name)).length,
+  rasterRuns.length * 2,
+  "unexpected generated raster zone constant",
+);
+
+const projectedPoint = (u, v) => [
+  Math.round(50 + 1.5 * u + 2.8 * v),
+  Math.round(50 - 1.5 * u + 2.8 * v),
+];
+const paletteAliases = new Map([
+  ["S", "FACE_GROUND"],
+  ["D", "FACE_SHADOW"],
+  ["L", "FACE_LIGHT"],
+  ["C", "CHEEK_GROUND"],
+  ["H", "HAIR_FOREST"],
+  ["K", "BLACK_DETAIL"],
+  ["W", "WHITE_DETAIL"],
+  ["R", "LIP_GROUND"],
+  ["B", "STUBBLE_GROUND"],
+]);
+
+const lands = blocksFor("create_land", code, false);
+assert.equal(lands.length, rasterRuns.length * 2 + 7, "generated portrait land count drifted");
+for (const land of lands) {
+  const position = pairFor("land_position", land.body);
+  assert.ok(position, "every portrait land requires a fixed position");
+  const [x, y] = position;
+  assert.ok(x >= 0 && x <= 100 && y >= 0 && y <= 100, `land ${x},${y} projects off-map`);
+  const left = Number(valueFor("left_border", land.body));
+  const right = Number(valueFor("right_border", land.body));
+  const top = Number(valueFor("top_border", land.body));
+  const bottom = Number(valueFor("bottom_border", land.body));
+  assert.ok(x >= left && x <= 100 - right, `land ${x},${y} exceeds horizontal bounds`);
+  assert.ok(y >= top && y <= 100 - bottom, `land ${x},${y} exceeds vertical bounds`);
+  assert.equal(valueFor("border_fuzziness", land.body), "100", `land ${x},${y} may not drift`);
+  assert.equal(valueFor("clumping_factor", land.body), "100", `land ${x},${y} must stay compact`);
+  assert.equal(
+    valueFor("other_zone_avoidance_distance", land.body),
+    "0",
+    `land ${x},${y} must permit adjacent raster anchors`,
+  );
+}
+
+const assignedLands = lands.filter((land) => /\bassign_to_player\b/.test(land.body));
+assert.equal(assignedLands.length, 2, "only the projected ears may set player origins");
+assert.deepEqual(
+  assignedLands.map((land) => pairFor("land_position", land.body)),
+  [
+    [38, 68],
+    [68, 38],
+  ],
+  "ear starts must be an x/y-swapped pair in map space",
+);
+assert.deepEqual(
+  assignedLands.map((land) => valueFor("land_id", land.body)),
+  ["LEFT_HOME_ID", "RIGHT_HOME_ID"],
+);
+for (const land of assignedLands) {
+  assert.equal(valueFor("terrain_type", land.body), "FACE_GROUND");
+  assert.equal(valueFor("number_of_tiles", land.body), "9");
+  assert.equal(valueFor("base_size", land.body), "2");
+  assert.deepEqual(valuesFor("assign_to_player", land.body).sort(), ["1", "2"]);
+}
+
+const rasterLands = lands.filter((land) => /^RASTER_/.test(valueFor("zone", land.body) ?? ""));
+assert.equal(rasterLands.length, rasterRuns.length * 2, "each run requires two fixed anchors");
+const rasterLandByZone = new Map();
+for (const land of rasterLands) {
+  const zone = valueFor("zone", land.body);
+  assert.ok(!rasterLandByZone.has(zone), `duplicate raster anchor zone ${zone}`);
+  rasterLandByZone.set(zone, land);
+  assert.equal(valueFor("number_of_tiles", land.body), "4");
+  assert.equal(valueFor("base_size", land.body), "1");
+  assert.ok(paletteAliases.has([...paletteAliases].find(([, alias]) => alias === valueFor("terrain_type", land.body))?.[0]));
+}
+
+for (const [index, run] of rasterRuns.entries()) {
+  const prefix = `RASTER_${String(index + 1).padStart(3, "0")}`;
+  const expectedTerrain = paletteAliases.get(run.value);
+  for (const [endpoint, u] of [
+    ["A", run.fromU - 0.45],
+    ["B", run.toU + 0.45],
+  ]) {
+    const land = rasterLandByZone.get(`${prefix}_${endpoint}_ZONE`);
+    assert.ok(land, `${prefix}_${endpoint}_ZONE anchor is missing`);
+    assert.equal(valueFor("terrain_type", land.body), expectedTerrain, `${prefix} tone drifted`);
+    assert.deepEqual(
+      pairFor("land_position", land.body),
+      projectedPoint(u, run.v),
+      `${prefix}_${endpoint} no longer follows the inverse isometric projection`,
     );
   }
-  assert.equal(valueFor("left_border", partner.body), String(right));
-  assert.equal(valueFor("right_border", partner.body), String(left));
-  assert.equal(valueFor("top_border", partner.body), String(top));
-  assert.equal(valueFor("bottom_border", partner.body), String(bottom));
 }
 
-const faceBands = landsByTerrain("FACE_GROUND").filter(
-  (block) => !valueFor("land_id", block.body),
-);
-assert.deepEqual(
-  faceBands.map((block) => {
-    const [x, y] = pairFor("land_position", block.body);
-    return [
-      x,
-      y,
-      Number(valueFor("left_border", block.body)),
-      Number(valueFor("right_border", block.body)),
-      Number(valueFor("top_border", block.body)),
-      Number(valueFor("bottom_border", block.body)),
-    ].join(":");
-  }),
-  [
-    "50:10:40:40:7:86",
-    "50:16:32:32:12:79",
-    "50:24:26:26:19:71",
-    "50:33:21:21:27:61",
-    "50:43:17:17:37:51",
-    "50:54:14:14:47:39",
-    "50:64:18:18:59:30",
-    "50:73:25:25:68:20",
-    "50:83:34:34:78:11",
-    "50:90:42:42:87:6",
-  ],
-  "the recognizable head, jaw, or chin silhouette drifted",
-);
-
-const assignedLands = lands.filter((block) => /\bassign_to_player\b/.test(block.body));
-assert.equal(assignedLands.length, 2, "only the two ears may set player origins");
-assert.deepEqual(
-  assignedLands.map((block) => pairFor("land_position", block.body).join(",")),
-  ["14,52", "86,52"],
-  "ear start coordinates drifted",
-);
-for (const block of assignedLands) {
-  assert.equal(valueFor("terrain_type", block.body), "FACE_GROUND");
-  assert.deepEqual(valuesFor("assign_to_player", block.body).sort(), ["1", "2"]);
+const objectiveExpectations = new Map([
+  ["LEFT_EYE_ID", { terrain: "WHITE_DETAIL", position: [43, 58] }],
+  ["RIGHT_EYE_ID", { terrain: "WHITE_DETAIL", position: [58, 43] }],
+  ["NOSE_ID", { terrain: "FACE_SHADOW", position: [61, 61] }],
+  ["LEFT_SMILE_ID", { terrain: "BLACK_DETAIL", position: [62, 77] }],
+  ["RIGHT_SMILE_ID", { terrain: "BLACK_DETAIL", position: [77, 62] }],
+]);
+for (const [id, expected] of objectiveExpectations) {
+  const matches = lands.filter((land) => valueFor("land_id", land.body) === id);
+  assert.equal(matches.length, 1, `${id} must identify exactly one objective land`);
+  assert.equal(valueFor("terrain_type", matches[0].body), expected.terrain, `${id} tone drifted`);
+  assert.deepEqual(pairFor("land_position", matches[0].body), expected.position, `${id} moved`);
+  assert.equal(valueFor("zone", matches[0].body), "OBJECTIVE_ZONE");
 }
 
-/* Smile contract: high corners, lower side arcs, and the lowest center. */
-const smileLeft = landWithId(lands, "LEFT_SMILE_CORNER_ID");
-const smileRight = landWithId(lands, "RIGHT_SMILE_CORNER_ID");
-const teeth = landWithId(lands, "TEETH_ID");
-const lowerLeft = landWithId(lands, "LEFT_LOWER_SMILE_ID");
-const lowerCenter = landWithId(lands, "CENTER_LOWER_SMILE_ID");
-const lowerRight = landWithId(lands, "RIGHT_LOWER_SMILE_ID");
-assert.deepEqual(pairFor("land_position", smileLeft.body), [35, 65]);
-assert.deepEqual(pairFor("land_position", smileRight.body), [65, 65]);
-assert.deepEqual(pairFor("land_position", teeth.body), [50, 66]);
-assert.deepEqual(pairFor("land_position", lowerLeft.body), [41, 70]);
-assert.deepEqual(pairFor("land_position", lowerCenter.body), [50, 74]);
-assert.deepEqual(pairFor("land_position", lowerRight.body), [59, 70]);
-assert.ok(
-  pairFor("land_position", smileLeft.body)[1] < pairFor("land_position", lowerLeft.body)[1] &&
-    pairFor("land_position", lowerLeft.body)[1] < pairFor("land_position", lowerCenter.body)[1],
-  "mouth geometry must remain visibly upturned",
-);
-assert.equal(valueFor("terrain_type", teeth.body), "TEETH_WHITE");
-
-for (const id of [
-  "LEFT_EYE_ID",
-  "RIGHT_EYE_ID",
-  "LEFT_CHEEK_ID",
-  "RIGHT_CHEEK_ID",
-  "NOSE_TIP_ID",
-]) {
-  landWithId(lands, id);
+const connections = connectionBlocks(code);
+assert.equal(connections.length, rasterRuns.length, "each portrait run requires one scanline");
+const connectionTerrains = ["WATER_RING", "DEEP_WATER_RING", "AUTO_BEACH", ...paletteAliases.values()];
+for (const [index, connection] of connections.entries()) {
+  const prefix = `RASTER_${String(index + 1).padStart(3, "0")}`;
+  assert.equal(connection.from, `${prefix}_A_ZONE`, `${prefix} start zone drifted`);
+  assert.equal(connection.to, `${prefix}_B_ZONE`, `${prefix} end zone drifted`);
+  const expectedTarget = paletteAliases.get(rasterRuns[index].value);
+  const replacements = tuplesFor("replace_terrain", connection.body, 2);
+  assert.equal(replacements.length, connectionTerrains.length - 1, `${prefix} replacement set drifted`);
+  assert.deepEqual(
+    new Set(replacements.map(([, target]) => target)),
+    new Set([expectedTarget]),
+    `${prefix} paints the wrong terrain`,
+  );
+  assert.deepEqual(
+    new Set(replacements.map(([from]) => from)),
+    new Set(connectionTerrains.filter((terrain) => terrain !== expectedTarget)),
+    `${prefix} cannot repaint every source tone`,
+  );
+  assert.deepEqual(
+    new Map(tuplesFor("terrain_cost", connection.body, 2)),
+    new Map(connectionTerrains.map((terrain) => [terrain, "1"])),
+    `${prefix} must take the direct equal-cost route`,
+  );
+  assert.deepEqual(
+    new Map(tuplesFor("terrain_size", connection.body, 3).map(([terrain, width, variance]) => [terrain, `${width} ${variance}`])),
+    new Map(connectionTerrains.map((terrain) => [terrain, "5 0"])),
+    `${prefix} scanline width drifted`,
+  );
 }
 
 const terrainBlocks = blocksFor("create_terrain", code);
-assert.equal(terrainBlocks.length, 1, "only the water-depth texture may be random");
-assert.equal(terrainBlocks[0].name, "SEA_DEEP");
-assert.equal(valueFor("base_terrain", terrainBlocks[0].body), "SEA_WATER");
-assert.equal(valueFor("land_percent", terrainBlocks[0].body), "52");
-assert.equal(valueFor("number_of_clumps", terrainBlocks[0].body), "18");
+assert.equal(terrainBlocks.length, 1, "only the deep-water texture may be random");
+assert.equal(terrainBlocks[0].name, "DEEP_WATER_RING");
+assert.equal(valueFor("base_terrain", terrainBlocks[0].body), "WATER_RING");
+assert.equal(valueFor("land_percent", terrainBlocks[0].body), "42");
+assert.equal(valueFor("number_of_clumps", terrainBlocks[0].body), "20");
 assert.equal(valueFor("terrain_mask", terrainBlocks[0].body), "1");
 
 const objects = blocksFor("create_object", code);
 const perPlayer = objects.filter((block) => /\bset_place_for_every_player\b/.test(block.body));
 const neutral = objects.filter((block) => !/\bset_place_for_every_player\b/.test(block.body));
-
 for (const [name, expected] of [
   ["TOWN_CENTER", 1],
   ["VILLAGER", 9],
@@ -396,12 +518,12 @@ for (const [name, expected] of [
   ["FORAGE", 6],
   ["GOLD", 15],
   ["STONE", 9],
+  ["START_TREE", 129],
   ["SHORE_FISH", 4],
   ["HARBOR_FISH", 6],
 ]) {
   assert.equal(totalFor(name, perPlayer), expected, `${name} per-player total must be ${expected}`);
 }
-
 for (const block of perPlayer) {
   assert.match(block.body, /\bforce_placement\b/, `${block.name} player object must be mandatory`);
 }
@@ -409,30 +531,26 @@ for (const block of perPlayer) {
 const villagers = perPlayer.filter((block) => block.name === "VILLAGER");
 assert.equal(villagers.length, 1, "villagers must use one compact start block");
 assert.equal(valueFor("actor_area_to_place_in", villagers[0].body), "VILLAGER_AREA");
-
-const startTrees = perPlayer.filter((block) => block.name === "START_TREE");
-assert.equal(startTrees.length, 2, "one villager anchor and one straggler block are required");
-assert.equal(totalFor("START_TREE", perPlayer), 9, "each player requires eight stragglers plus the anchor tree");
+const townCenters = perPlayer.filter((block) => block.name === "TOWN_CENTER");
+assert.equal(townCenters.length, 1, "each player requires exactly one Town Center block");
+assert.equal(valueFor("actor_area", townCenters[0].body), "TC_AREA");
 
 const relics = neutral.filter((block) => block.name === "RELIC");
-assert.equal(totalFor("RELIC", relics), 5, "the face requires exactly five relics");
+assert.equal(neutral.length, relics.length, "only the five portrait relics may be neutral objects");
+assert.equal(totalFor("RELIC", relics), 5, "the portrait requires exactly five relics");
 assert.deepEqual(
   relics.map((block) => valueFor("place_on_specific_land_id", block.body)),
-  ["LEFT_EYE_ID", "RIGHT_EYE_ID", "LEFT_CHEEK_ID", "RIGHT_CHEEK_ID", "NOSE_TIP_ID"],
-  "relics must remain on the eyes, cheeks, and nose",
+  ["LEFT_EYE_ID", "RIGHT_EYE_ID", "NOSE_ID", "LEFT_SMILE_ID", "RIGHT_SMILE_ID"],
+  "relics must stay on the eyes, nose, and smile corners",
 );
-for (const block of relics) {
-  assert.match(block.body, /\bforce_placement\b/, "every relic must be mandatory");
-}
-
-assert.equal(totalFor("DECORATIVE_ROCK", neutral), 18, "facial rock detail count drifted");
+for (const relic of relics) assert.match(relic.body, /\bforce_placement\b/);
 
 console.log(`Daut validation passed: ${rmsPath}`);
-console.log("  sections and control flow: valid");
-console.log("  portrait: 44 fixed lands with exact horizontal symmetry");
-console.log("  smile: raised corners, visible teeth, and a three-part lower U-arc");
-console.log("  start: 9 villagers, Town Center, 2 houses, and scout per player");
-console.log("  economy: 15 gold, 9 stone, 8 sheep, 2 boar, and 4 deer per player");
-console.log("  hybrid food: 4 shore fish and 6 deep fish per player");
-console.log("  objectives: 5 relics on the eyes, cheeks, and nose");
-console.log("  prohibited gameplay modifications: absent");
+console.log(`  portrait: 25 x 27 photo-derived raster, ${rasterRuns.length} inverse-projected scanlines`);
+console.log("  orientation: upright built-in minimap projection with mirrored coastline and hair access");
+console.log("  identity: short hair, eyes, moustache, tooth line, lip, rounded jaw, and chin retained");
+console.log("  start: mirrored 9-villager ear positions with fixed 120 x 120 map size");
+console.log("  economy: 15 gold, 9 stone, 8 sheep, 2 boar, 4 deer, and 129 trees per player");
+console.log("  hybrid food: 4 shore fish and 6 deep fish per player on dockable water");
+console.log("  objectives: 5 relics on the eyes, nose, and smile corners");
+console.log("  elevation and prohibited gameplay modifications: absent");
