@@ -1,6 +1,6 @@
 # The Lord
 
-`The Lord` is an unconventional competitive 1v1 island map for Age of Empires II: Definitive Edition, named after the tongue-in-cheek honorific used for DauT. Two players begin on isolated islands at the left and right vertices of the built-in minimap. Between them is a large, upright terrain portrait of a smiling DauT containing the map's richest neutral resources and five relics.
+`The Lord` is an unconventional competitive 1v1 island map for Age of Empires II: Definitive Edition. Two players begin on isolated islands at the left and right vertices of the built-in minimap. Between them is a large, upright terrain portrait of a smiling DauT containing the map's richest neutral resources and five relics.
 
 The current `v0.3.2` build uses exact per-tile image geometry. Its 101 x 101 reviewed terrain grid produces a recognizable portrait without relying on terrain connections or elevation. Player-assigned lands are generated before the neutral portrait raster and intentionally have no `land_id`; Definitive Edition disables `set_place_for_every_player` on assigned lands carrying an ID. This remains a runtime-test candidate until the corrected starts have been checked in the live game.
 
