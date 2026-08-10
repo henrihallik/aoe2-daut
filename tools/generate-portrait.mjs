@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -8,261 +9,194 @@ import { fileURLToPath } from "node:url";
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, "..");
 const rmsPath = resolve(root, "Daut.rms");
+const gridPath = resolve(here, "portrait-grid.txt");
 const svgPath = resolve(root, "submission/layout-reference.svg");
 const checkOnly = process.argv.includes("--check");
 
-const minU = -12;
-const maxU = 12;
-const minV = -14;
-const maxV = 12;
+const gridSource = readFileSync(gridPath, "utf8");
+const gridHash = createHash("sha256").update(gridSource).digest("hex");
+assert.equal(
+  gridHash,
+  "b5680490d8336a9c8fce7ee9f85fcea720feec874ba21fbc3722aab2180ca31a",
+  "the reviewed portrait grid changed",
+);
+
+const grid = gridSource.trimEnd().split("\n");
+assert.equal(grid.length, 101, "portrait grid must have exactly 101 rows");
+for (const [index, row] of grid.entries()) {
+  assert.equal(row.length, 101, `portrait grid row ${index} must have exactly 101 columns`);
+  assert.match(row, /^[.AGKDMLW]+$/, `portrait grid row ${index} contains an unknown symbol`);
+}
 
 const palette = {
-  S: { alias: "FACE_GROUND", id: 14, color: "#dfa96a", label: "skin" },
-  D: { alias: "FACE_SHADOW", id: 6, color: "#b77d50", label: "face shadow" },
-  L: { alias: "FACE_LIGHT", id: 79, color: "#f0d09a", label: "highlight" },
-  C: { alias: "CHEEK_GROUND", id: 41, color: "#d88f6d", label: "smile cheek" },
-  H: { alias: "HAIR_FOREST", id: 19, color: "#294233", label: "hair woodline" },
-  K: { alias: "BLACK_DETAIL", id: 129, color: "#202222", label: "dark detail" },
-  W: { alias: "WHITE_DETAIL", id: 35, color: "#edf3f1", label: "eye and teeth" },
-  R: { alias: "LIP_GROUND", id: 25, color: "#754b43", label: "lip" },
-  B: { alias: "STUBBLE_GROUND", id: 76, color: "#655447", label: "stubble" },
+  A: { alias: "HOME_BEACH", id: 2, color: "#e8b478", label: "home beach" },
+  G: { alias: "HOME_GROUND", id: 0, color: "#339727", label: "home grass" },
+  K: { alias: "BLACK_DETAIL", id: 129, color: "#1c1c1c", label: "hair and dark detail" },
+  D: { alias: "FACE_SHADOW", id: 76, color: "#645441", label: "deep face shadow" },
+  M: { alias: "FACE_MID", id: 41, color: "#c6844e", label: "mid face tone" },
+  L: { alias: "FACE_LIGHT", id: 79, color: "#e8b478", label: "light face tone" },
+  W: { alias: "FACE_WHITE", id: 35, color: "#98c0f0", label: "eye and tooth highlight" },
 };
 
-const pixels = new Map();
-const key = (u, v) => `${u},${v}`;
-const getPixel = (u, v) => pixels.get(key(u, v)) ?? ".";
+const expectedCounts = { ".": 5378, A: 208, G: 634, K: 1051, D: 796, M: 1078, L: 1040, W: 16 };
+const counts = {};
+for (const row of grid) {
+  for (const symbol of row) counts[symbol] = (counts[symbol] ?? 0) + 1;
+}
+assert.deepEqual(counts, expectedCounts, "portrait terrain counts drifted");
 
-/*
- * This 25 x 27 tonal raster was sampled from the user-supplied portrait,
- * reduced to terrain-scale blocks, and curated only where AoE2's limited
- * minimap palette would otherwise erase a facial landmark.
- */
-const portraitTemplate = [
-  ".........HHHHHHH.........",
-  "......HHHHHHHHHHHHH......",
-  "....HHHHHHHHHHHHHHHHH....",
-  "...HHHHHHHHHHHHHHHHHHH...",
-  "..HHHHHHHHHHHHHHHHHHHHH..",
-  "..HHHHSSSSSSSSSSSSSHHHH..",
-  "..HKCSSSSSSSSSSSSSCDDKH..",
-  "..HKCSSSSSSSSSSSSCDDDKH..",
-  "..HKCSSSSSSSSSCCCCDDDKH..",
-  "..HKCSSSSSSSSSSCCCCDKB...",
-  "..HKCSSSSSSSSSSSCCDDKK...",
-  "..HKCSSSSSSSSSSCCCDDKK...",
-  "..HBCBBKKBCSSCDBKKBBBK...",
-  "..HBCCDBBBDCCDBBDDBDDK...",
-  "..HBSCDKWBBDCBKBWKBDDKC..",
-  "..DBSCDBKBBCSBBDDDDDDKH..",
-  "..CBSSCCCDCCSDDDDCCCDBC..",
-  "..SDSSSSSSSSSDDCCCCCDBC..",
-  "...CCSSSSSSKSKDCSCCCDDC..",
-  "...CCSSSSCCCCBBBDCCDDDS..",
-  "...CCCSKKKKKSKKKKKDBBDS..",
-  "...CCCCKKKWWWWWKKKBBBD...",
-  "...SCDDKKRRRRRKKKDBBDD...",
-  "....CDDDDKKRRRKKDCBBB....",
-  "....CBDDCCCCCCCDDBBBC....",
-  ".....BDDCCCCCCCDDBBB.....",
-  ".......BDDCCCCCDDB.......",
-];
-
-assert.equal(portraitTemplate.length, maxV - minV + 1);
-for (const [rowIndex, row] of portraitTemplate.entries()) {
-  assert.equal(row.length, maxU - minU + 1, `portrait row ${rowIndex} width drifted`);
-  const v = minV + rowIndex;
-  for (let column = 0; column < row.length; column += 1) {
-    const value = row[column];
-    if (value === ".") continue;
-    assert.ok(palette[value], `unknown portrait value ${value}`);
-    pixels.set(key(minU + column, v), value);
+const pixelTiles = [];
+for (let x = 0; x <= 100; x += 1) {
+  for (let y = 0; y <= 100; y += 1) {
+    const symbol = grid[y][x];
+    if (symbol !== ".") pixelTiles.push({ x, y, symbol });
   }
 }
+assert.equal(pixelTiles.length, 4823, "portrait and home-island tile count drifted");
 
-/* Symmetric coastline and hair coverage keep routes and wood access fair. */
-for (const [coordinate, value] of [...pixels]) {
-  const [u, v] = coordinate.split(",").map(Number);
-  const mirror = key(-u, v);
-  if (!pixels.has(mirror)) pixels.set(mirror, value === "H" ? "H" : "S");
-  if (value === "H") pixels.set(mirror, "H");
+function screenPoint(u, v) {
+  assert.ok(Number.isInteger((u - v) / 2), `screen point ${u},${v} does not map to whole RMS coordinates`);
+  const x = (100 + u - v) / 2;
+  const y = (100 + u + v) / 2;
+  assert.ok(x >= 0 && x <= 100 && y >= 0 && y <= 100, `screen point ${u},${v} is off-map`);
+  return { x, y };
 }
 
-/* Equal open cheek pads guarantee build space around both projected ears. */
-for (const v of [0, 1, 2]) {
-  for (const u of [-10, -9, 9, 10]) pixels.set(key(u, v), "S");
-}
+const platforms = [
+  { id: "GOLD_UPPER_LEFT_ID", value: 201, type: "gold", u: -22, v: -18, terrain: "FACE_LIGHT", tiles: 49, base: 3 },
+  { id: "GOLD_UPPER_RIGHT_ID", value: 202, type: "gold", u: 22, v: -18, terrain: "FACE_LIGHT", tiles: 49, base: 3 },
+  { id: "GOLD_LOWER_LEFT_ID", value: 203, type: "gold", u: -20, v: 36, terrain: "FACE_LIGHT", tiles: 49, base: 3 },
+  { id: "GOLD_LOWER_RIGHT_ID", value: 204, type: "gold", u: 20, v: 36, terrain: "FACE_LIGHT", tiles: 49, base: 3 },
+  { id: "STONE_UPPER_LEFT_ID", value: 211, type: "stone", u: -30, v: 6, terrain: "FACE_MID", tiles: 36, base: 3 },
+  { id: "STONE_UPPER_RIGHT_ID", value: 212, type: "stone", u: 30, v: 6, terrain: "FACE_MID", tiles: 36, base: 3 },
+  { id: "STONE_LOWER_LEFT_ID", value: 213, type: "stone", u: -10, v: 52, terrain: "FACE_MID", tiles: 36, base: 3 },
+  { id: "STONE_LOWER_RIGHT_ID", value: 214, type: "stone", u: 10, v: 52, terrain: "FACE_MID", tiles: 36, base: 3 },
+  { id: "WOOD_LEFT_ID", value: 221, type: "wood", u: -18, v: -52, terrain: "BLACK_DETAIL", tiles: 90, base: 5 },
+  { id: "WOOD_RIGHT_ID", value: 222, type: "wood", u: 18, v: -52, terrain: "BLACK_DETAIL", tiles: 90, base: 5 },
+  { id: "HUNT_LEFT_ID", value: 231, type: "hunt", u: -14, v: 20, terrain: "FACE_LIGHT", tiles: 36, base: 3 },
+  { id: "HUNT_RIGHT_ID", value: 232, type: "hunt", u: 14, v: 20, terrain: "FACE_LIGHT", tiles: 36, base: 3 },
+  { id: "RELIC_LEFT_OUTER_ID", value: 241, type: "relic", u: -26, v: -46, terrain: "BLACK_DETAIL", tiles: 0, base: 1 },
+  { id: "RELIC_LEFT_INNER_ID", value: 242, type: "relic", u: -12, v: -56, terrain: "BLACK_DETAIL", tiles: 0, base: 1 },
+  { id: "RELIC_CENTER_ID", value: 243, type: "relic", u: 0, v: -62, terrain: "BLACK_DETAIL", tiles: 0, base: 1 },
+  { id: "RELIC_RIGHT_INNER_ID", value: 244, type: "relic", u: 12, v: -56, terrain: "BLACK_DETAIL", tiles: 0, base: 1 },
+  { id: "RELIC_RIGHT_OUTER_ID", value: 245, type: "relic", u: 26, v: -46, terrain: "BLACK_DETAIL", tiles: 0, base: 1 },
+].map((platform) => ({ ...platform, ...screenPoint(platform.u, platform.v) }));
 
-function portraitRows() {
-  const rows = [];
-  for (let v = minV; v <= maxV; v += 1) {
-    let row = "";
-    for (let u = minU; u <= maxU; u += 1) row += getPixel(u, v);
-    rows.push({ v, row });
-  }
-  return rows;
-}
-
-function projectedPoint(u, v) {
-  return {
-    x: Math.round(50 + 1.5 * u + 2.8 * v),
-    y: Math.round(50 - 1.5 * u + 2.8 * v),
-  };
-}
-
-function portraitRuns() {
-  const runs = [];
-  for (let v = minV; v <= maxV; v += 1) {
-    let u = minU;
-    while (u <= maxU) {
-      const value = getPixel(u, v);
-      if (value === ".") {
-        u += 1;
-        continue;
-      }
-      const start = u;
-      while (u + 1 <= maxU && getPixel(u + 1, v) === value) u += 1;
-      runs.push({ value, v, fromU: start, toU: u });
-      u += 1;
-    }
-  }
-  return runs;
-}
-
-const rows = portraitRows();
-const runs = portraitRuns();
-
-for (const [u, v] of [
-  [-10, 1],
-  [10, 1],
-  [-5, 0],
-  [5, 0],
-  [0, 4],
-  [-5, 7],
-  [5, 7],
-]) {
-  const point = projectedPoint(u, v);
-  assert.ok(point.x >= 6 && point.x <= 94 && point.y >= 6 && point.y <= 94, `${u},${v} projects off-map`);
-}
-
-const terrainAliases = Object.values(palette).map(({ alias }) => alias);
-const connectionTerrains = ["WATER_RING", "DEEP_WATER_RING", "AUTO_BEACH", ...terrainAliases];
-
-function anchorLand(run, endpoint, index) {
-  const halfPixel = 0.45;
-  const u = endpoint === "A" ? run.fromU - halfPixel : run.toU + halfPixel;
-  const point = projectedPoint(u, run.v);
-  const zone = `RASTER_${String(index + 1).padStart(3, "0")}_${endpoint}_ZONE`;
-  const terrain = palette[run.value].alias;
-  const left = Math.max(0, point.x - 1);
-  const right = Math.max(0, 100 - (point.x + 1));
-  const top = Math.max(0, point.y - 1);
-  const bottom = Math.max(0, 100 - (point.y + 1));
+function pixelLand(tile) {
   return `create_land {
-    terrain_type ${terrain}
-    number_of_tiles 4
+    terrain_type ${palette[tile.symbol].alias}
+    land_position ${tile.x} ${tile.y}
     base_size 1
-    land_position ${point.x} ${point.y}
-    left_border ${left}
-    right_border ${right}
-    top_border ${top}
-    bottom_border ${bottom}
+    number_of_tiles 0
+}`;
+}
+
+function homeLand(name, id, zone, x, y, playerOneOnLand) {
+  return `create_land {
+    terrain_type HOME_GROUND
+    number_of_tiles 25
+    base_size 3
+    land_position ${x} ${y}
+    left_border ${x - 3}
+    right_border ${100 - (x + 3)}
+    top_border ${y - 3}
+    bottom_border ${100 - (y + 3)}
     border_fuzziness 100
     clumping_factor 100
     other_zone_avoidance_distance 0
     zone ${zone}
-}`;
-}
-
-function rasterConnection(run, index) {
-  const prefix = `RASTER_${String(index + 1).padStart(3, "0")}`;
-  const target = palette[run.value].alias;
-  const replacements = connectionTerrains
-    .filter((terrain) => terrain !== target)
-    .map((terrain) => `    replace_terrain ${terrain} ${target}`)
-    .join("\n");
-  const costs = connectionTerrains.map((terrain) => `    terrain_cost ${terrain} 1`).join("\n");
-  const sizes = connectionTerrains.map((terrain) => `    terrain_size ${terrain} 5 0`).join("\n");
-  return `/* Portrait row ${run.v >= 0 ? "+" : ""}${run.v}, columns ${run.fromU}..${run.toU}: ${palette[run.value].label}. */
-create_connect_land_zones ${prefix}_A_ZONE ${prefix}_B_ZONE {
-${replacements}
-${costs}
-${sizes}
-}`;
-}
-
-function objectiveLand(name, id, value, u, v) {
-  const point = projectedPoint(u, v);
-  return `create_land {
-    terrain_type ${palette[value].alias}
-    number_of_tiles 4
-    base_size 1
-    land_position ${point.x} ${point.y}
-    left_border ${Math.max(0, point.x - 1)}
-    right_border ${Math.max(0, 100 - (point.x + 1))}
-    top_border ${Math.max(0, point.y - 1)}
-    bottom_border ${Math.max(0, 100 - (point.y + 1))}
-    border_fuzziness 100
-    clumping_factor 100
-    other_zone_avoidance_distance 0
-    zone OBJECTIVE_ZONE
+    if PLAYER_ONE_LEFT
+        assign_to_player ${playerOneOnLand ? 1 : 2}
+    else
+        assign_to_player ${playerOneOnLand ? 2 : 1}
+    endif
     land_id ${id}
 }`;
 }
 
-const leftHome = projectedPoint(-10, 1);
-const rightHome = projectedPoint(10, 1);
+function platformLand(platform) {
+  const radius = platform.base + 1;
+  return `create_land {
+    terrain_type ${platform.terrain}
+    number_of_tiles ${platform.tiles}
+    base_size ${platform.base}
+    land_position ${platform.x} ${platform.y}
+    left_border ${Math.max(0, platform.x - radius)}
+    right_border ${Math.max(0, 100 - (platform.x + radius))}
+    top_border ${Math.max(0, platform.y - radius)}
+    bottom_border ${Math.max(0, 100 - (platform.y + radius))}
+    border_fuzziness 100
+    clumping_factor 100
+    other_zone_avoidance_distance 0
+    zone CENTRAL_RESOURCE_ZONE
+    land_id ${platform.id}
+}`;
+}
 
-const zoneConstants = runs
-  .flatMap((_, index) => {
-    const prefix = `RASTER_${String(index + 1).padStart(3, "0")}`;
-    return [
-      `#const ${prefix}_A_ZONE ${1000 + index * 2}`,
-      `#const ${prefix}_B_ZONE ${1001 + index * 2}`,
-    ];
-  })
+function centralResourceObject(platform) {
+  const definitions = {
+    gold: { object: "GOLD", count: 7, radius: 3, grouping: "set_tight_grouping" },
+    stone: { object: "STONE", count: 5, radius: 2, grouping: "set_tight_grouping" },
+    wood: { object: "START_TREE", count: 45, radius: 6, grouping: "set_tight_grouping" },
+    hunt: { object: "START_HUNTABLE", count: 6, radius: 4, grouping: "set_loose_grouping" },
+  };
+  const definition = definitions[platform.type];
+  if (!definition) {
+    return `create_object RELIC {
+    number_of_objects 1
+    set_gaia_object_only
+    place_on_specific_land_id ${platform.id}
+    force_placement
+}`;
+  }
+  return `create_object ${definition.object} {
+    number_of_objects ${definition.count}
+    number_of_groups 1
+    group_placement_radius ${definition.radius}
+    ${definition.grouping}
+    set_gaia_object_only
+    place_on_specific_land_id ${platform.id}
+    force_placement
+}`;
+}
+
+const terrainConstants = Object.values(palette)
+  .map(({ alias, id }) => `#const ${alias} ${id}`)
   .join("\n");
-
-const asciiPortrait = rows.map(({ row }) => `      ${row}`).join("\n");
-const rasterLands = runs
-  .flatMap((run, index) => [anchorLand(run, "A", index), anchorLand(run, "B", index)])
-  .join("\n\n");
-const rasterConnections = runs.map(rasterConnection).join("\n\n");
+const platformConstants = platforms.map(({ id, value }) => `#const ${id} ${value}`).join("\n");
+const pixelLands = pixelTiles.map(pixelLand).join("\n\n");
+const platformLands = platforms.map(platformLand).join("\n\n");
+const centralObjects = platforms.map(centralResourceObject).join("\n\n");
 
 const rms = `/* Compatibility: Age of Empires II: Definitive Edition */
 /*
-    Daut v0.2.0
+    Daut v0.3.0
     The Garrison 2026 map competition runtime-test candidate.
 
-    The built-in minimap uses an isometric diamond projection. This script
-    rasterizes a portrait in screen coordinates, then applies the inverse
-    projection x = 50 + 1.5u + 2.8v, y = 50 - 1.5u + 2.8v. The face therefore
-    appears upright on the minimap instead of leaning 45 degrees left.
+    Geometry method:
+      - the supplied portrait was reduced to a reviewed 101 x 101 terrain grid
+      - every non-water image pixel becomes one fixed zero-size create_land
+      - this follows the reliable per-tile principle used by Siege Engineers'
+        image-to-rms project instead of using generated terrain connections
 
-    Photo-derived 25 x 27 portrait raster (periods are navigable water):
-${asciiPortrait}
-
-    Portrait traits encoded at spectator scale:
-      - short dark hair with high temples and a lower central hairline
-      - broad forehead and rounded cheeks
-      - thick arched brows and narrow smiling eyes
-      - broad highlighted nose
-      - distinct moustache, visible teeth, and upturned smile creases
-      - short salt-and-pepper jaw stubble rather than a full beard
+    Built-in minimap orientation:
+      screen horizontal is proportional to x + y
+      screen vertical is proportional to y - x
+      portrait point (u,v) maps to x=(100+u-v)/2, y=(100+u+v)/2
 
     Competitive layout:
-      - 1v1 Tiny map, forced to 120 x 120 tiles
-      - mirrored 9-villager starts at the projected ears
-      - direct land combat across the face and dockable water around it
-      - the hair is the main harvestable wood region
-      - no triggers, XS, custom includes, scripted income, guardians,
-        capturable buildings, or object-attribute changes
+      - isolated 9-villager home islands at the left and right map vertices
+      - one starting Transport Ship per player
+      - an upright central DauT portrait island reached only by water
+      - 28 neutral gold, 20 neutral stone, 90 neutral trees, 12 neutral deer,
+        and five crown-shaped relic positions on the portrait
+      - no elevation, triggers, XS, scripted income, capturable buildings,
+        or unit/building attribute changes
 */
 
-/* Terrain aliases and their intended minimap tones. */
+/* Terrain aliases. */
 #const WATER_RING 1
-#const AUTO_BEACH 2
-#const DEEP_WATER_RING 22
-${Object.values(palette).map(({ alias, id }) => `#const ${alias} ${id}`).join("\n")}
+${terrainConstants}
 
 /* Object aliases. */
 #const START_HERDABLE 594
@@ -270,22 +204,17 @@ ${Object.values(palette).map(({ alias, id }) => `#const ${alias} ${id}`).join("\
 #const START_HUNTABLE 65
 #const START_TREE 349
 #const HARBOR_FISH 457
+#const START_TRANSPORT 545
 
-/* Player and objective identifiers. */
+/* Player lands and zones. */
 #const LEFT_HOME_ID 101
 #const RIGHT_HOME_ID 102
-#const LEFT_EYE_ID 201
-#const RIGHT_EYE_ID 202
-#const NOSE_ID 203
-#const LEFT_SMILE_ID 204
-#const RIGHT_SMILE_ID 205
-
 #const LEFT_HOME_ZONE 11
 #const RIGHT_HOME_ZONE 12
-#const OBJECTIVE_ZONE 20
+#const CENTRAL_RESOURCE_ZONE 20
 
-/* Generated raster endpoint zones. */
-${zoneConstants}
+/* Central resource and relic lands. */
+${platformConstants}
 
 /* Per-player actor areas. */
 #const TC_AREA 10000
@@ -313,86 +242,31 @@ effect_amount MOD_RESOURCE AMOUNT_STARTING_FOOD ATTR_ADD -100
 base_terrain WATER_RING
 enable_waves 0
 
-/* Player origins are the projected left and right ears. */
-create_land {
-    terrain_type FACE_GROUND
-    number_of_tiles 9
-    base_size 2
-    land_position ${leftHome.x} ${leftHome.y}
-    left_border ${leftHome.x - 2}
-    right_border ${100 - (leftHome.x + 2)}
-    top_border ${leftHome.y - 2}
-    bottom_border ${100 - (leftHome.y + 2)}
-    border_fuzziness 100
-    clumping_factor 100
-    other_zone_avoidance_distance 0
-    zone LEFT_HOME_ZONE
-    if PLAYER_ONE_LEFT
-        assign_to_player 1
-    else
-        assign_to_player 2
-    endif
-    land_id LEFT_HOME_ID
-}
+/* Exact per-tile image geometry generated from portrait-grid.txt. */
+${pixelLands}
 
-create_land {
-    terrain_type FACE_GROUND
-    number_of_tiles 9
-    base_size 2
-    land_position ${rightHome.x} ${rightHome.y}
-    left_border ${rightHome.x - 2}
-    right_border ${100 - (rightHome.x + 2)}
-    top_border ${rightHome.y - 2}
-    bottom_border ${100 - (rightHome.y + 2)}
-    border_fuzziness 100
-    clumping_factor 100
-    other_zone_avoidance_distance 0
-    zone RIGHT_HOME_ZONE
-    if PLAYER_ONE_LEFT
-        assign_to_player 2
-    else
-        assign_to_player 1
-    endif
-    land_id RIGHT_HOME_ID
-}
+/* Assigned origins sit inside the two rendered home islands. */
+${homeLand("left", "LEFT_HOME_ID", "LEFT_HOME_ZONE", 10, 10, true)}
 
-/* Two tiny anchors define every horizontal run in the portrait raster. */
-${rasterLands}
+${homeLand("right", "RIGHT_HOME_ID", "RIGHT_HOME_ZONE", 90, 90, false)}
 
-/* Fixed relic anchors track the two eyes, nose, and smile corners. */
-${objectiveLand("left eye", "LEFT_EYE_ID", "W", -5, 0)}
-
-${objectiveLand("right eye", "RIGHT_EYE_ID", "W", 5, 0)}
-
-${objectiveLand("nose", "NOSE_ID", "D", 0, 4)}
-
-${objectiveLand("left smile", "LEFT_SMILE_ID", "K", -5, 7)}
-
-${objectiveLand("right smile", "RIGHT_SMILE_ID", "K", 5, 7)}
+/* Fixed central platforms make every contested resource deterministic. */
+${platformLands}
 
 
 <ELEVATION_GENERATION>
 
-/* Intentionally flat: random or authored hills would distort the portrait. */
+/* Intentionally empty: elevation previously caused runtime instability. */
 
 
 <TERRAIN_GENERATION>
 
-/* Deeper patches add water texture; the outer water remains dockable. */
-create_terrain DEEP_WATER_RING {
-    base_terrain WATER_RING
-    land_percent 42
-    number_of_clumps 20
-    clumping_factor 8
-    spacing_to_other_terrain_types 2
-    terrain_mask 1
-}
+/* The reviewed image grid already defines every terrain tile. */
 
 
 <CONNECTION_GENERATION>
 
-/* Generated scanlines paint the inverse-projected portrait. */
-${rasterConnections}
+/* No land connection: both players must cross water to reach the portrait. */
 
 
 <OBJECTS_GENERATION>
@@ -414,7 +288,7 @@ create_object START_TREE {
     max_distance_to_players 6
     find_closest
     force_placement
-    terrain_to_place_on FACE_GROUND
+    terrain_to_place_on HOME_GROUND
     actor_area VILLAGER_AREA
     actor_area_radius 2
 }
@@ -429,22 +303,32 @@ create_object VILLAGER {
 create_object HOUSE {
     number_of_objects 2
     set_place_for_every_player
-    min_distance_to_players 7
-    max_distance_to_players 11
+    min_distance_to_players 6
+    max_distance_to_players 9
     find_closest
     force_placement
-    terrain_to_place_on FACE_GROUND
+    terrain_to_place_on HOME_GROUND
     avoid_actor_area TC_AREA
-    temp_min_distance_group_placement 4
+    temp_min_distance_group_placement 3
 }
 
 create_object SCOUT {
     number_of_objects 1
     set_place_for_every_player
-    min_distance_to_players 7
-    max_distance_to_players 11
+    min_distance_to_players 5
+    max_distance_to_players 8
     force_placement
-    terrain_to_place_on FACE_GROUND
+    terrain_to_place_on HOME_GROUND
+}
+
+create_object START_TRANSPORT {
+    number_of_objects 1
+    set_place_for_every_player
+    min_distance_to_players 14
+    max_distance_to_players 20
+    find_closest
+    force_placement
+    terrain_to_place_on WATER_RING
 }
 
 create_object START_HERDABLE {
@@ -454,11 +338,11 @@ create_object START_HERDABLE {
     set_tight_grouping
     set_gaia_object_only
     set_place_for_every_player
-    min_distance_to_players 4
-    max_distance_to_players 8
+    min_distance_to_players 3
+    max_distance_to_players 6
     find_closest
     force_placement
-    terrain_to_place_on FACE_GROUND
+    terrain_to_place_on HOME_GROUND
 }
 
 create_object START_HERDABLE {
@@ -468,10 +352,10 @@ create_object START_HERDABLE {
     set_tight_grouping
     set_gaia_object_only
     set_place_for_every_player
-    min_distance_to_players 9
-    max_distance_to_players 13
+    min_distance_to_players 6
+    max_distance_to_players 10
     force_placement
-    terrain_to_place_on FACE_GROUND
+    terrain_to_place_on HOME_GROUND
     temp_min_distance_group_placement 4
 }
 
@@ -482,11 +366,11 @@ create_object FORAGE {
     set_tight_grouping
     set_gaia_object_only
     set_place_for_every_player
-    min_distance_to_players 9
-    max_distance_to_players 15
+    min_distance_to_players 5
+    max_distance_to_players 9
     find_closest
     force_placement
-    terrain_to_place_on FACE_GROUND
+    terrain_to_place_on HOME_GROUND
     avoid_actor_area TC_AREA
 }
 
@@ -494,10 +378,10 @@ create_object START_LUREABLE {
     number_of_objects 1
     set_gaia_object_only
     set_place_for_every_player
-    min_distance_to_players 12
-    max_distance_to_players 18
+    min_distance_to_players 7
+    max_distance_to_players 11
     force_placement
-    terrain_to_place_on FACE_GROUND
+    terrain_to_place_on HOME_GROUND
     temp_min_distance_group_placement 4
 }
 
@@ -505,24 +389,24 @@ create_object START_LUREABLE {
     number_of_objects 1
     set_gaia_object_only
     set_place_for_every_player
-    min_distance_to_players 16
-    max_distance_to_players 22
+    min_distance_to_players 9
+    max_distance_to_players 13
     force_placement
-    terrain_to_place_on FACE_GROUND
-    temp_min_distance_group_placement 6
+    terrain_to_place_on HOME_GROUND
+    temp_min_distance_group_placement 5
 }
 
 create_object START_HUNTABLE {
     number_of_objects 4
     number_of_groups 1
-    group_placement_radius 4
+    group_placement_radius 3
     set_loose_grouping
     set_gaia_object_only
     set_place_for_every_player
-    min_distance_to_players 13
-    max_distance_to_players 21
+    min_distance_to_players 7
+    max_distance_to_players 12
     force_placement
-    terrain_to_place_on FACE_GROUND
+    terrain_to_place_on HOME_GROUND
 }
 
 create_object GOLD {
@@ -532,12 +416,40 @@ create_object GOLD {
     set_tight_grouping
     set_gaia_object_only
     set_place_for_every_player
-    min_distance_to_players 9
-    max_distance_to_players 16
+    min_distance_to_players 5
+    max_distance_to_players 9
     find_closest
     force_placement
-    terrain_to_place_on FACE_GROUND
+    terrain_to_place_on HOME_GROUND
     avoid_actor_area TC_AREA
+}
+
+create_object GOLD {
+    number_of_objects 4
+    number_of_groups 1
+    group_placement_radius 2
+    set_tight_grouping
+    set_gaia_object_only
+    set_place_for_every_player
+    min_distance_to_players 8
+    max_distance_to_players 12
+    force_placement
+    terrain_to_place_on HOME_GROUND
+    temp_min_distance_group_placement 5
+}
+
+create_object GOLD {
+    number_of_objects 4
+    number_of_groups 1
+    group_placement_radius 2
+    set_tight_grouping
+    set_gaia_object_only
+    set_place_for_every_player
+    min_distance_to_players 10
+    max_distance_to_players 14
+    force_placement
+    terrain_to_place_on HOME_GROUND
+    temp_min_distance_group_placement 6
 }
 
 create_object STONE {
@@ -547,40 +459,11 @@ create_object STONE {
     set_tight_grouping
     set_gaia_object_only
     set_place_for_every_player
-    min_distance_to_players 11
-    max_distance_to_players 18
+    min_distance_to_players 7
+    max_distance_to_players 11
     force_placement
-    terrain_to_place_on FACE_GROUND
+    terrain_to_place_on HOME_GROUND
     avoid_actor_area TC_AREA
-}
-
-create_object GOLD {
-    number_of_objects 4
-    number_of_groups 1
-    group_placement_radius 2
-    set_tight_grouping
-    set_gaia_object_only
-    set_place_for_every_player
-    min_distance_to_players 22
-    max_distance_to_players 33
-    force_placement
-    terrain_to_place_on FACE_GROUND
-    temp_min_distance_group_placement 8
-}
-
-create_object GOLD {
-    number_of_objects 4
-    number_of_groups 1
-    group_placement_radius 2
-    set_tight_grouping
-    set_gaia_object_only
-    set_place_for_every_player
-    min_distance_to_players 34
-    max_distance_to_players 47
-    find_closest_to_map_center
-    force_placement
-    terrain_to_place_on FACE_GROUND
-    temp_min_distance_group_placement 10
 }
 
 create_object STONE {
@@ -590,52 +473,50 @@ create_object STONE {
     set_tight_grouping
     set_gaia_object_only
     set_place_for_every_player
-    min_distance_to_players 24
-    max_distance_to_players 38
+    min_distance_to_players 10
+    max_distance_to_players 14
     force_placement
-    terrain_to_place_on FACE_GROUND
-    temp_min_distance_group_placement 9
+    terrain_to_place_on HOME_GROUND
+    temp_min_distance_group_placement 6
 }
 
-/* The short hair is both portrait detail and the shared wood economy. */
 create_object START_TREE {
-    number_of_objects 60
+    number_of_objects 35
     number_of_groups 1
-    group_placement_radius 7
+    group_placement_radius 5
     set_tight_grouping
     set_gaia_object_only
     set_place_for_every_player
-    min_distance_to_players 16
-    max_distance_to_players 38
+    min_distance_to_players 6
+    max_distance_to_players 10
     find_closest
     force_placement
-    terrain_to_place_on HAIR_FOREST
-    temp_min_distance_group_placement 8
+    terrain_to_place_on HOME_GROUND
+    temp_min_distance_group_placement 5
 }
 
 create_object START_TREE {
-    number_of_objects 60
+    number_of_objects 35
     number_of_groups 1
-    group_placement_radius 7
+    group_placement_radius 5
     set_tight_grouping
     set_gaia_object_only
     set_place_for_every_player
-    min_distance_to_players 22
-    max_distance_to_players 48
-    find_closest_to_map_center
+    min_distance_to_players 9
+    max_distance_to_players 13
     force_placement
-    terrain_to_place_on HAIR_FOREST
-    temp_min_distance_group_placement 10
+    terrain_to_place_on HOME_GROUND
+    temp_min_distance_group_placement 7
 }
 
 create_object START_TREE {
     number_of_objects 8
     set_gaia_object_only
     set_place_for_every_player
-    min_distance_to_players 5
+    min_distance_to_players 4
     max_distance_to_players 10
     force_placement
-    terrain_to_place_on FACE_GROUND
+    terrain_to_place_on HOME_GROUND
     avoid_actor_area TC_AREA
     temp_min_distance_group_placement 1
 }
@@ -643,13 +524,13 @@ create_object START_TREE {
 create_object SHORE_FISH {
     number_of_objects 4
     number_of_groups 1
-    group_placement_radius 5
+    group_placement_radius 4
     set_loose_grouping
     set_gaia_object_only
     set_place_for_every_player
-    min_distance_to_players 9
-    max_distance_to_players 20
-    min_distance_to_map_edge 4
+    min_distance_to_players 12
+    max_distance_to_players 22
+    min_distance_to_map_edge 2
     terrain_to_place_on WATER_RING
     temp_min_distance_group_placement 4
     force_placement
@@ -662,103 +543,102 @@ create_object HARBOR_FISH {
     set_loose_grouping
     set_gaia_object_only
     set_place_for_every_player
-    min_distance_to_players 15
-    max_distance_to_players 35
-    min_distance_to_map_edge 4
+    min_distance_to_players 16
+    max_distance_to_players 32
+    min_distance_to_map_edge 2
     terrain_to_place_on WATER_RING
     temp_min_distance_group_placement 7
     force_placement
 }
 
-${[
-  "LEFT_EYE_ID",
-  "RIGHT_EYE_ID",
-  "NOSE_ID",
-  "LEFT_SMILE_ID",
-  "RIGHT_SMILE_ID",
-]
-  .map(
-    (id) => `create_object RELIC {
-    number_of_objects 1
-    set_gaia_object_only
-    place_on_specific_land_id ${id}
-    force_placement
-}`,
-  )
-  .join("\n\n")}
+/* Deterministic neutral treasure on the central portrait island. */
+${centralObjects}
 `;
 
-function svgForPortrait() {
-  const cell = 22;
-  const portraitX = 235;
-  const portraitY = 160;
-  const portraitWidth = (maxU - minU + 1) * cell;
-  const portraitHeight = (maxV - minV + 1) * cell;
-  const pixelRects = rows
-    .flatMap(({ v }) => {
-      const output = [];
-      for (let u = minU; u <= maxU; u += 1) {
-        const value = getPixel(u, v);
-        if (value === ".") continue;
-        output.push(
-          `<rect x="${portraitX + (u - minU) * cell}" y="${portraitY + (v - minV) * cell}" width="${cell + 0.5}" height="${cell + 0.5}" fill="${palette[value].color}"/>`,
-        );
-      }
-      return output;
+function svgForMap() {
+  const mapLeft = 60;
+  const mapTop = 110;
+  const scaleX = 4.5;
+  const scaleY = 2.25;
+  const mapPoint = (x, y) => ({
+    x: mapLeft + (x + y) * scaleX,
+    y: mapTop + (y - x + 100) * scaleY,
+  });
+  const tilePolygons = pixelTiles
+    .map((tile) => {
+      const point = mapPoint(tile.x, tile.y);
+      return `<polygon points="${point.x},${point.y - scaleY} ${point.x + scaleX},${point.y} ${point.x},${point.y + scaleY} ${point.x - scaleX},${point.y}" fill="${palette[tile.symbol].color}"/>`;
     })
     .join("\n    ");
-  const leftEarX = portraitX + (-10 - minU) * cell + cell / 2;
-  const rightEarX = portraitX + (10 - minU) * cell + cell / 2;
-  const earY = portraitY + (1 - minV) * cell + cell / 2;
+  const markerColors = {
+    gold: "#f1c232",
+    stone: "#8d949a",
+    wood: "#2d7b3f",
+    hunt: "#a66e42",
+    relic: "#ffffff",
+  };
+  const markers = platforms
+    .map((platform) => {
+      const point = mapPoint(platform.x, platform.y);
+      const radius = platform.type === "relic" ? 5 : 7;
+      return `<circle cx="${point.x}" cy="${point.y}" r="${radius}" fill="${markerColors[platform.type]}" stroke="#202725" stroke-width="2"/>`;
+    })
+    .join("\n    ");
+  const leftHome = mapPoint(10, 10);
+  const rightHome = mapPoint(90, 90);
 
   return `<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" role="img" aria-labelledby="title description">
-  <title id="title">Daut v0.2 upright minimap portrait reference</title>
-  <desc id="description">A pixel-art terrain portrait of a smiling DauT, designed upright for the Age of Empires II isometric minimap.</desc>
-  <rect width="1600" height="1000" fill="#edf0ef"/>
-  <text x="70" y="58" font-family="Arial, sans-serif" font-size="30" font-weight="700" fill="#202725">Daut | upright minimap portrait raster</text>
-  <text x="1530" y="58" text-anchor="end" font-family="Arial, sans-serif" font-size="16" fill="#59635f">DESIGN REFERENCE | NOT AN IN-GAME SCREENSHOT</text>
-  <polygon points="510,90 950,500 510,910 70,500" fill="#236f9e" stroke="#173f58" stroke-width="5"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title description">
+  <title id="title">Daut v0.3 upright image-grid map reference</title>
+  <desc id="description">An upright terrain portrait of smiling DauT between two isolated player islands, with central contested resources.</desc>
+  <rect width="1600" height="900" fill="#edf0ef"/>
+  <text x="60" y="58" font-family="Arial, sans-serif" font-size="30" font-weight="700" fill="#202725">Daut v0.3 | upright central treasure portrait</text>
+  <text x="1540" y="58" text-anchor="end" font-family="Arial, sans-serif" font-size="16" fill="#59635f">DESIGN REFERENCE | NOT AN IN-GAME SCREENSHOT</text>
+  <polygon points="${mapPoint(100, 0).x},${mapPoint(100, 0).y} ${mapPoint(100, 100).x},${mapPoint(100, 100).y} ${mapPoint(0, 100).x},${mapPoint(0, 100).y} ${mapPoint(0, 0).x},${mapPoint(0, 0).y}" fill="#305db6" stroke="#173f58" stroke-width="5"/>
   <g shape-rendering="crispEdges">
-    ${pixelRects}
+    ${tilePolygons}
   </g>
-  <circle cx="${leftEarX}" cy="${earY}" r="15" fill="#2e6fcf" stroke="#fff" stroke-width="4"/>
-  <circle cx="${rightEarX}" cy="${earY}" r="15" fill="#ca403a" stroke="#fff" stroke-width="4"/>
-  <rect x="1010" y="125" width="520" height="760" fill="#ffffff" stroke="#ccd2cf" stroke-width="2"/>
+  <g>
+    ${markers}
+    <circle cx="${leftHome.x}" cy="${leftHome.y}" r="14" fill="#2e6fcf" stroke="#ffffff" stroke-width="4"/>
+    <circle cx="${rightHome.x}" cy="${rightHome.y}" r="14" fill="#ca403a" stroke="#ffffff" stroke-width="4"/>
+  </g>
+  <rect x="1005" y="95" width="535" height="730" fill="#ffffff" stroke="#ccd2cf" stroke-width="2"/>
   <g font-family="Arial, sans-serif" fill="#26302c">
-    <text x="1050" y="180" font-size="18" font-weight="700" fill="#9b5e36">PHOTO-DERIVED TERRAIN MOSAIC</text>
-    <text x="1050" y="232" font-size="34" font-weight="700">Recognizable before labels</text>
-    <text x="1050" y="270" font-size="18" fill="#5b6661">25 columns x 27 rows | inverse isometric projection</text>
-    <line x1="1050" y1="302" x2="1490" y2="302" stroke="#d1d6d3" stroke-width="2"/>
-    <text x="1050" y="350" font-size="21" font-weight="700">DauT traits encoded</text>
-    <text x="1050" y="390" font-size="18">Short dark hair and high temples</text>
-    <text x="1050" y="425" font-size="18">Broad forehead and rounded cheeks</text>
-    <text x="1050" y="460" font-size="18">Heavy arched brows and narrow eyes</text>
-    <text x="1050" y="495" font-size="18">Broad nose with a bright center ridge</text>
-    <text x="1050" y="530" font-size="18">Moustache, tooth line, and raised smile</text>
-    <text x="1050" y="565" font-size="18">Short jaw stubble, not a full beard</text>
-    <line x1="1050" y1="605" x2="1490" y2="605" stroke="#d1d6d3" stroke-width="2"/>
-    <text x="1050" y="653" font-size="21" font-weight="700">Projection correction</text>
-    <text x="1050" y="692" font-size="18">Portrait vertical -> map NW-SE diagonal</text>
-    <text x="1050" y="727" font-size="18">Portrait horizontal -> map SW-NE diagonal</text>
-    <text x="1050" y="762" font-size="18">Result: upright on AoE2's diamond minimap</text>
-    <line x1="1050" y1="800" x2="1490" y2="800" stroke="#d1d6d3" stroke-width="2"/>
-    <text x="1050" y="842" font-size="16" fill="#68736e">Blue/red dots mark the projected ear starts.</text>
+    <text x="1045" y="150" font-size="18" font-weight="700" fill="#9b5e36">IMAGE-TO-RMS TILE PRINCIPLE</text>
+    <text x="1045" y="202" font-size="32" font-weight="700">Recognizable geometry</text>
+    <text x="1045" y="240" font-size="18" fill="#5b6661">4,823 exact image tiles | no terrain connections</text>
+    <line x1="1045" y1="272" x2="1500" y2="272" stroke="#d1d6d3" stroke-width="2"/>
+    <text x="1045" y="320" font-size="21" font-weight="700">Corrected orientation</text>
+    <text x="1045" y="358" font-size="18">Screen horizontal = map x + y</text>
+    <text x="1045" y="392" font-size="18">Screen vertical = map y - x</text>
+    <text x="1045" y="426" font-size="18">Result: upright on the built-in minimap</text>
+    <line x1="1045" y1="465" x2="1500" y2="465" stroke="#d1d6d3" stroke-width="2"/>
+    <text x="1045" y="513" font-size="21" font-weight="700">Competitive structure</text>
+    <text x="1045" y="551" font-size="18">Two isolated, mirrored home islands</text>
+    <text x="1045" y="585" font-size="18">One starting Transport Ship per player</text>
+    <text x="1045" y="619" font-size="18">Central gold, stone, wood, hunt, and relics</text>
+    <text x="1045" y="653" font-size="18">Water control decides access to the treasure</text>
+    <line x1="1045" y1="692" x2="1500" y2="692" stroke="#d1d6d3" stroke-width="2"/>
+    <circle cx="1054" cy="733" r="7" fill="#f1c232"/><text x="1072" y="739" font-size="16">gold</text>
+    <circle cx="1150" cy="733" r="7" fill="#8d949a"/><text x="1168" y="739" font-size="16">stone</text>
+    <circle cx="1260" cy="733" r="7" fill="#2d7b3f"/><text x="1278" y="739" font-size="16">wood</text>
+    <circle cx="1360" cy="733" r="7" fill="#a66e42"/><text x="1378" y="739" font-size="16">hunt</text>
+    <circle cx="1450" cy="733" r="7" fill="#ffffff" stroke="#202725"/><text x="1468" y="739" font-size="16">relic</text>
+    <text x="1045" y="785" font-size="15" fill="#68736e">Blue/red dots mark the player Town Center origins.</text>
   </g>
 </svg>
 `;
 }
 
-const svg = svgForPortrait();
+const svg = svgForMap();
 
 if (checkOnly) {
-  assert.equal(readFileSync(rmsPath, "utf8"), rms, "Daut.rms is not the generated portrait artifact");
-  assert.equal(readFileSync(svgPath, "utf8"), svg, "layout-reference.svg is not the generated portrait artifact");
-  console.log(`Generated portrait artifacts are current: ${runs.length} raster runs`);
+  assert.equal(readFileSync(rmsPath, "utf8"), rms, "Daut.rms is not the generated image-grid artifact");
+  assert.equal(readFileSync(svgPath, "utf8"), svg, "layout-reference.svg is not the generated image-grid artifact");
+  console.log(`Generated image-grid artifacts are current: ${pixelTiles.length} exact terrain tiles`);
 } else {
   writeFileSync(rmsPath, rms);
   writeFileSync(svgPath, svg);
-  console.log(`Generated Daut.rms and layout-reference.svg from ${runs.length} raster runs`);
+  console.log(`Generated Daut.rms and layout-reference.svg from ${pixelTiles.length} exact terrain tiles`);
 }
-
-export { maxU, maxV, minU, minV, palette, portraitRows, portraitRuns, projectedPoint };

@@ -6,39 +6,45 @@ Static validators cannot reproduce the Definitive Edition map generator. Complet
 
 - [ ] Install `Daut.rms` in `resources\_common\random-map-scripts`.
 - [ ] Start a 1v1 skirmish on Tiny with Standard resources, an active AI opponent, and All Visible reveal.
-- [ ] Confirm both players spawn at opposite ears with a Town Center, 9 villagers, 2 houses, and 1 scout.
-- [ ] Confirm the map remains stable for at least 15 minutes while both players move, gather, and build.
-- [ ] Move units from both ears across both eyes, both cheeks, the nose, mouth, and chin.
-- [ ] Confirm the dark eye, brow, moustache, and mouth tiles are walkable.
-- [ ] Verify land units cannot cross the surrounding water without transport.
-- [ ] Build a dock at each ear and circulate ships around the complete portrait.
+- [ ] Confirm the map generates without delay, warning, or crash.
+- [ ] Confirm both players spawn on opposite corner islands with a Town Center, 9 villagers, 2 houses, 1 scout, and 1 Transport Ship.
+- [ ] Confirm the left home, central portrait, and right home are three separate landmasses.
+- [ ] Verify land units cannot walk between any two landmasses.
+- [ ] Load villagers into both transports and land them successfully on the central portrait.
+- [ ] Build a dock on both home islands and circulate ships around the portrait.
+- [ ] Confirm the map remains stable for at least 15 minutes while both players move, gather, transport, and build.
 
 ## Built-In Minimap Pass
 
 - [ ] Inspect the normal built-in AoE2 minimap; CaptureAge is not required.
-- [ ] Confirm the head is upright and is not tilted 45 degrees in either direction.
-- [ ] Confirm the short rounded hair cap and high temples are distinct from the forehead.
-- [ ] Confirm two narrow eyes, dark brows, and the bright eye pixels remain visible.
-- [ ] Confirm the nose is broad and centered.
-- [ ] Confirm the moustache, narrow tooth line, lower lip, and raised smile remain separate shapes.
-- [ ] Confirm the jaw narrows to a rounded chin instead of ending as a flat rectangle.
-- [ ] Show an unlabeled minimap crop to at least two AoE2 viewers familiar with DauT and ask who it depicts. Both must identify DauT without being given candidate names.
+- [ ] Confirm the face is upright with hair at the top and chin at the bottom.
+- [ ] Confirm the short hair, forehead, two eyes, nose, moustache, teeth, smile, jaw, and chin remain distinct.
+- [ ] Confirm the left and right player islands occupy the two horizontal minimap vertices.
+- [ ] Confirm the home islands do not overlap the portrait.
+- [ ] Show an unlabeled minimap crop to at least two AoE2 viewers familiar with DauT and ask who it depicts. Both must identify DauT without candidate names.
+
+## Resource Pass
+
+- [ ] Confirm every player receives 8 sheep, 2 boar, 4 deer, 6 berries, 15 gold, 9 stone, both wood groups, and both fish groups.
+- [ ] Confirm the central island contains four 7-tile gold piles and four 5-tile stone piles.
+- [ ] Confirm both 45-tree central wood groups and both 6-deer central herds appear.
+- [ ] Confirm five relics form a crown across the upper hair region.
+- [ ] Confirm the central platforms remain reachable and no resource is trapped in water or dark-detail terrain.
 
 ## Competitive Seed Pass
 
 - [ ] Generate at least 20 consecutive 1v1 seeds.
-- [ ] Confirm every Town Center, villager, house, scout, food group, mine, tree group, fish group, and relic appears in every seed.
-- [ ] Confirm neither start has a blocked Town Center exit or trapped resources.
-- [ ] Confirm both players have practical and comparable access to the shared hair wood region.
-- [ ] Confirm both ear coastlines permit a dock.
-- [ ] Confirm the water ring remains connected for ships in every seed.
-- [ ] Confirm five relics appear: left eye, right eye, nose, left smile corner, and right smile corner.
+- [ ] Confirm every starting unit, home resource, central resource, fish group, and relic appears in every seed.
+- [ ] Confirm neither Town Center has a blocked exit or trapped villagers.
+- [ ] Confirm both Transport Ships spawn in navigable water close to their owner.
+- [ ] Confirm both coastlines permit docks and transport unloading.
+- [ ] Confirm the sea remains fully connected in every seed.
 - [ ] Play at least one complete test game from each side.
 
 ## Submission Gate
 
 - [ ] Repeat the stability pass under Normal fog of war.
-- [ ] Capture the required minimap, full-map, start, and hybrid-route screenshots.
+- [ ] Capture the required minimap, full-map, starting-island, and naval-route screenshots.
 - [ ] Record the tested game build, seed count, and recognition-test result in `validation-report.md`.
 - [ ] Run `node tools/generate-portrait.mjs --check` after the final edit.
 - [ ] Run `node tools/validate-rms.mjs` after the final edit.

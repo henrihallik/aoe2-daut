@@ -1,8 +1,8 @@
 # Daut
 
-`Daut` is an unconventional competitive 1v1 hybrid map for Age of Empires II: Definitive Edition. Its playable terrain forms an upright, smiling portrait of DauT on the built-in AoE2 minimap.
+`Daut` is an unconventional competitive 1v1 island map for Age of Empires II: Definitive Edition. Two players begin on isolated islands at the left and right vertices of the built-in minimap. Between them is a large, upright terrain portrait of a smiling DauT containing the map's richest neutral resources and five relics.
 
-The current `v0.2.0` build replaces the original symbolic face with a 25 x 27 photo-derived terrain raster. It also compensates for AoE2's diamond minimap projection, so the head appears straight instead of rotated 45 degrees. This is a runtime-test candidate until its generated minimap has been checked in the live game.
+The current `v0.3.0` build replaces the failed scanline renderer with exact per-tile image geometry. Its 101 x 101 reviewed terrain grid produces a recognizable portrait without relying on terrain connections or elevation. This remains a runtime-test candidate until its generation and balance have been checked in the live game.
 
 ## Download
 
@@ -25,15 +25,20 @@ On GeForce NOW, use the same in-session profile path.
 
 This competition design supports exactly two players.
 
-## Portrait Construction
+## Geometry Method
 
-- A 25-column by 27-row terrain mosaic is sampled from the supplied frontal portrait and manually curated around the eyes, nose, moustache, teeth, smile, and jaw.
-- Screen-space portrait pixels are mapped to RMS coordinates with `x = 50 + 1.5u + 2.8v` and `y = 50 - 1.5u + 2.8v`.
-- That inverse projection maps portrait vertical to the map's northwest-southeast axis and portrait horizontal to its southwest-northeast axis.
-- The coastline, hair coverage, and start clearings are mirrored for competitive fairness. Interior facial tones preserve useful asymmetry from the reference.
-- The original photograph is not included in the repository.
+The renderer follows the reliable per-tile principle demonstrated by [Siege Engineers' `image-to-rms`](https://github.com/SiegeEngineers/image-to-rms): each non-water pixel in a 101 x 101 image grid becomes one fixed `create_land` with `base_size 1` and `number_of_tiles 0`.
 
-Regenerate the RMS and SVG reference after editing the raster:
+AoE2's built-in minimap projects map coordinates differently from a normal image:
+
+```text
+screen horizontal = map x + map y
+screen vertical   = map y - map x
+```
+
+The portrait is prewarped around those axes before RMS generation. This makes the face upright instead of rotating it 45 degrees. The original photograph is not included; [`tools/portrait-grid.txt`](tools/portrait-grid.txt) contains only the derived terrain classifications.
+
+Regenerate the RMS and SVG reference with:
 
 ```bash
 node tools/generate-portrait.mjs
@@ -41,17 +46,16 @@ node tools/generate-portrait.mjs
 
 ## Competitive Layout
 
-- Two projected ear starts that swap player colors independently
-- 9 villagers, one Town Center, two houses, and one scout per player
+- Two mirrored 421-tile home islands separated from the center by navigable water
+- 9 villagers, one Town Center, two houses, one scout, and one Transport Ship per player
 - 8 sheep, 2 boar, 4 deer, and 6 berries per player
-- 15 gold and 9 stone per player across home, secondary, and forward bands
-- Two 60-tree hair groups, 8 emergency stragglers, and one villager-placement anchor per player
-- 4 shore fish and 6 deep fish per player
-- Dockable shallow water around the face, with decorative deep-water patches
-- 5 fixed relics on the eyes, nose, and smile corners
-- No elevation, triggers, XS, custom includes, scripted income, capturable buildings, or unit/building attribute changes
+- 15 gold, 9 stone, 79 trees, 4 shore fish, and 6 deep fish per player
+- One isolated 3,981-tile central portrait island
+- 28 neutral gold, 20 neutral stone, 90 neutral trees, and 12 neutral deer in mirrored central positions
+- 5 fixed relics forming a crown across the portrait's hair
+- No elevation, land connections, triggers, XS, scripted income, capturable buildings, or unit/building attribute changes
 
-The open face supports direct land aggression. The hair is the shared high-value wood region, while the surrounding water enables docks, fishing, transport play, and naval counterattacks without making water mandatory.
+The home islands provide a stable opening but finite long-term resources. Each player receives an immediate transport, creating a choice between committing villagers to the central treasure, contesting the sea, or developing the home island first. Water control decides access to the strongest economy and enables raids against both shorelines.
 
 ## Validation
 
@@ -62,9 +66,9 @@ node tools/generate-portrait.mjs --check
 node tools/validate-rms.mjs
 ```
 
-The validator reconstructs all portrait scanlines, verifies their inverse-isometric endpoints, checks the upright symmetric silhouette and identity landmarks, validates the 9-villager economy, and rejects the elevation and hazardous terrain choices that caused earlier runtime failures.
+The validator reconstructs every grid coordinate, verifies the three disconnected landmasses, checks the corrected minimap axes, validates mirrored starts and central platforms, and confirms the complete 9-villager economy.
 
-Static checks cannot reproduce the Definitive Edition map generator or prove that the minimap colors retain the intended likeness. The live-game checklist in [`submission/runtime-test-checklist.md`](submission/runtime-test-checklist.md) includes an unlabeled recognition test before this candidate can be called submission-ready.
+Static checks cannot reproduce the Definitive Edition map generator. Complete [`submission/runtime-test-checklist.md`](submission/runtime-test-checklist.md) before treating this candidate as submission-ready.
 
 ## Submission Assets
 
@@ -76,7 +80,7 @@ Static checks cannot reproduce the Definitive Edition map generator or prove tha
 
 ## Portrait Note
 
-The terrain portrait is an original simplified fan tribute based on DauT's public appearance. It is not affiliated with or endorsed by DauT, Microsoft, World's Edge, or The Garrison.
+The terrain portrait is an original simplified fan tribute based on DauT's public appearance. It is not affiliated with or endorsed by DauT, Microsoft, World's Edge, Siege Engineers, or The Garrison.
 
 ## License
 
