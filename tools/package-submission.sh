@@ -4,8 +4,8 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 DIST_DIR="$ROOT_DIR/dist"
 RMS_SOURCE="$ROOT_DIR/Daut.rms"
-RMS_RELEASE="$DIST_DIR/Daut-Garrison-2026-v0.3.1.rms"
-ARCHIVE="$DIST_DIR/Daut-Garrison-2026-v0.3.1.zip"
+RMS_RELEASE="$DIST_DIR/Daut-Garrison-2026-v0.3.2.rms"
+ARCHIVE="$DIST_DIR/Daut-Garrison-2026-v0.3.2.zip"
 SCREENSHOT_DIR="$ROOT_DIR/submission/screenshots"
 SCREENSHOTS=(
     "$SCREENSHOT_DIR/01-minimap-overview.png"

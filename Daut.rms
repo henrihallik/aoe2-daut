@@ -1,6 +1,6 @@
 /* Compatibility: Age of Empires II: Definitive Edition */
 /*
-    Daut v0.3.1
+    Daut v0.3.2
     The Garrison 2026 map competition runtime-test candidate.
 
     Geometry method:
@@ -20,6 +20,7 @@
       - an upright central DauT portrait island reached only by water
       - 493 harvestable forest tiles form the interior of the hair while a
         dark shoreline outline preserves the portrait silhouette
+      - 21 sparse, mirrored forest tiles add real trees inside the lower beard
       - 28 neutral gold, 20 neutral stone, 12 neutral deer, and five
         crown-shaped relic positions on the portrait
       - no elevation, triggers, XS, scripted income, capturable buildings,
@@ -29,6 +30,7 @@
 /* Terrain aliases. */
 #const WATER_RING 1
 #const HOME_BEACH 2
+#const BEARD_FOREST 19
 #const HOME_GROUND 0
 #const HAIR_FOREST 19
 #const BLACK_DETAIL 129
@@ -45,9 +47,8 @@
 #const HARBOR_FISH 457
 #const START_TRANSPORT 545
 
-/* Player lands and zones. */
-#const LEFT_HOME_ID 101
-#const RIGHT_HOME_ID 102
+/* Player land zones. Player lands intentionally have no land_id because DE
+   disables set_place_for_every_player on assigned lands carrying an ID. */
 #const LEFT_HOME_ZONE 11
 #const RIGHT_HOME_ZONE 12
 #const CENTRAL_RESOURCE_ZONE 20
@@ -114,7 +115,6 @@ create_land {
     else
         assign_to_player 2
     endif
-    land_id LEFT_HOME_ID
 }
 
 create_land {
@@ -135,7 +135,6 @@ create_land {
     else
         assign_to_player 1
     endif
-    land_id RIGHT_HOME_ID
 }
 
 /* Exact per-tile image geometry generated from portrait-grid.txt. */
@@ -1813,7 +1812,7 @@ create_land {
 }
 
 create_land {
-    terrain_type BLACK_DETAIL
+    terrain_type BEARD_FOREST
     land_position 7 69
     base_size 1
     number_of_tiles 0
@@ -1834,7 +1833,7 @@ create_land {
 }
 
 create_land {
-    terrain_type BLACK_DETAIL
+    terrain_type BEARD_FOREST
     land_position 7 72
     base_size 1
     number_of_tiles 0
@@ -2135,7 +2134,7 @@ create_land {
 }
 
 create_land {
-    terrain_type BLACK_DETAIL
+    terrain_type BEARD_FOREST
     land_position 8 71
     base_size 1
     number_of_tiles 0
@@ -3885,7 +3884,7 @@ create_land {
 }
 
 create_land {
-    terrain_type BLACK_DETAIL
+    terrain_type BEARD_FOREST
     land_position 13 81
     base_size 1
     number_of_tiles 0
@@ -4291,14 +4290,14 @@ create_land {
 }
 
 create_land {
-    terrain_type BLACK_DETAIL
+    terrain_type BEARD_FOREST
     land_position 14 83
     base_size 1
     number_of_tiles 0
 }
 
 create_land {
-    terrain_type BLACK_DETAIL
+    terrain_type BEARD_FOREST
     land_position 14 84
     base_size 1
     number_of_tiles 0
@@ -4697,28 +4696,28 @@ create_land {
 }
 
 create_land {
-    terrain_type BLACK_DETAIL
+    terrain_type BEARD_FOREST
     land_position 15 82
     base_size 1
     number_of_tiles 0
 }
 
 create_land {
-    terrain_type BLACK_DETAIL
+    terrain_type BEARD_FOREST
     land_position 15 83
     base_size 1
     number_of_tiles 0
 }
 
 create_land {
-    terrain_type BLACK_DETAIL
+    terrain_type BEARD_FOREST
     land_position 15 84
     base_size 1
     number_of_tiles 0
 }
 
 create_land {
-    terrain_type BLACK_DETAIL
+    terrain_type BEARD_FOREST
     land_position 15 85
     base_size 1
     number_of_tiles 0
@@ -5145,21 +5144,21 @@ create_land {
 }
 
 create_land {
-    terrain_type BLACK_DETAIL
+    terrain_type BEARD_FOREST
     land_position 16 84
     base_size 1
     number_of_tiles 0
 }
 
 create_land {
-    terrain_type BLACK_DETAIL
+    terrain_type BEARD_FOREST
     land_position 16 85
     base_size 1
     number_of_tiles 0
 }
 
 create_land {
-    terrain_type BLACK_DETAIL
+    terrain_type BEARD_FOREST
     land_position 16 86
     base_size 1
     number_of_tiles 0
@@ -5600,14 +5599,14 @@ create_land {
 }
 
 create_land {
-    terrain_type BLACK_DETAIL
+    terrain_type BEARD_FOREST
     land_position 17 85
     base_size 1
     number_of_tiles 0
 }
 
 create_land {
-    terrain_type BLACK_DETAIL
+    terrain_type BEARD_FOREST
     land_position 17 86
     base_size 1
     number_of_tiles 0
@@ -6083,7 +6082,7 @@ create_land {
 }
 
 create_land {
-    terrain_type BLACK_DETAIL
+    terrain_type BEARD_FOREST
     land_position 18 85
     base_size 1
     number_of_tiles 0
@@ -6587,7 +6586,7 @@ create_land {
 }
 
 create_land {
-    terrain_type BLACK_DETAIL
+    terrain_type BEARD_FOREST
     land_position 19 87
     base_size 1
     number_of_tiles 0
@@ -9667,7 +9666,7 @@ create_land {
 }
 
 create_land {
-    terrain_type BLACK_DETAIL
+    terrain_type BEARD_FOREST
     land_position 25 75
     base_size 1
     number_of_tiles 0
@@ -11326,7 +11325,7 @@ create_land {
 }
 
 create_land {
-    terrain_type BLACK_DETAIL
+    terrain_type BEARD_FOREST
     land_position 28 93
     base_size 1
     number_of_tiles 0
@@ -11788,7 +11787,7 @@ create_land {
 }
 
 create_land {
-    terrain_type BLACK_DETAIL
+    terrain_type BEARD_FOREST
     land_position 29 92
     base_size 1
     number_of_tiles 0
@@ -12607,7 +12606,7 @@ create_land {
 }
 
 create_land {
-    terrain_type BLACK_DETAIL
+    terrain_type BEARD_FOREST
     land_position 31 93
     base_size 1
     number_of_tiles 0

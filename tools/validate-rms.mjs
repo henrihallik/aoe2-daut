@@ -179,6 +179,7 @@ const expectedConstants = new Map([
   ["WATER_RING", 1],
   ["HOME_BEACH", 2],
   ["HOME_GROUND", 0],
+  ["BEARD_FOREST", 19],
   ["HAIR_FOREST", 19],
   ["BLACK_DETAIL", 129],
   ["FACE_SHADOW", 76],
@@ -191,8 +192,6 @@ const expectedConstants = new Map([
   ["START_TREE", 349],
   ["HARBOR_FISH", 457],
   ["START_TRANSPORT", 545],
-  ["LEFT_HOME_ID", 101],
-  ["RIGHT_HOME_ID", 102],
   ["LEFT_HOME_ZONE", 11],
   ["RIGHT_HOME_ZONE", 12],
   ["CENTRAL_RESOURCE_ZONE", 20],
@@ -240,6 +239,7 @@ const terrainIds = [
   "WATER_RING",
   "HOME_BEACH",
   "HOME_GROUND",
+  "BEARD_FOREST",
   "HAIR_FOREST",
   "BLACK_DETAIL",
   "FACE_SHADOW",
@@ -249,6 +249,7 @@ const terrainIds = [
 ].map((name) => constants.get(name));
 assert.ok(!terrainIds.includes(45), "terrain 45 changes building damage");
 assert.ok(!terrainIds.includes(47), "terrain 47 has known pathfinding defects");
+assert.equal(constants.get("BEARD_FOREST"), 19, "beard trees must use proven harvestable forest terrain");
 assert.equal(constants.get("HAIR_FOREST"), 19, "hair must use harvestable forest terrain");
 assert.equal(constants.get("BLACK_DETAIL"), 129, "dark detail must use safe black-walkable terrain");
 assert.equal(constants.get("WATER_RING"), 1, "the sea must remain dockable around both homes");
@@ -271,12 +272,13 @@ assert.deepEqual(valuesFor("percent_chance", randomBlocks[0]), ["50", "50"]);
 
 assert.equal(
   createHash("sha256").update(gridSource).digest("hex"),
-  "d23df46b6d8ee29f0f713aefa368cc77e96069eba44919bb996c36c3afd975ba",
+  "9cd13c8f967e05c1588e5c6792c12e75a292e5c13bcd35156d0bd49930d6d274",
   "reviewed portrait grid hash drifted",
 );
 assert.equal(grid.length, 101, "portrait grid must have 101 rows");
 const symbolToTerrain = new Map([
   ["A", "HOME_BEACH"],
+  ["B", "BEARD_FOREST"],
   ["G", "HOME_GROUND"],
   ["H", "HAIR_FOREST"],
   ["K", "BLACK_DETAIL"],
@@ -285,11 +287,11 @@ const symbolToTerrain = new Map([
   ["L", "FACE_LIGHT"],
   ["W", "FACE_WHITE"],
 ]);
-const expectedGridCounts = { ".": 4610, A: 240, G: 1370, H: 493, K: 558, D: 796, M: 1078, L: 1040, W: 16 };
+const expectedGridCounts = { ".": 4610, A: 240, B: 21, G: 1370, H: 493, K: 537, D: 796, M: 1078, L: 1040, W: 16 };
 const gridCounts = {};
 for (const [y, row] of grid.entries()) {
   assert.equal(row.length, 101, `portrait grid row ${y} width drifted`);
-  assert.match(row, /^[.AGHKDMLW]+$/);
+  assert.match(row, /^[.ABGHKDMLW]+$/);
   for (const symbol of row) gridCounts[symbol] = (gridCounts[symbol] ?? 0) + 1;
 }
 assert.deepEqual(gridCounts, expectedGridCounts, "portrait grid tone counts drifted");
@@ -347,7 +349,7 @@ for (let y = 0; y <= 100; y += 1) {
 const faceCoordinates = [];
 for (let y = 0; y <= 100; y += 1) {
   for (let x = 0; x <= 100; x += 1) {
-    if ("HKDMLW".includes(grid[y][x])) faceCoordinates.push({ u: x + y - 100, v: y - x });
+    if ("BHKDMLW".includes(grid[y][x])) faceCoordinates.push({ u: x + y - 100, v: y - x });
   }
 }
 assert.deepEqual(
@@ -362,6 +364,12 @@ assert.deepEqual(
 );
 
 let waterFacingHairOutline = 0;
+const beardPlatformCenters = [
+  [22, 58],
+  [42, 78],
+  [19, 71],
+  [29, 81],
+];
 for (let y = 0; y <= 100; y += 1) {
   for (let x = 0; x <= 100; x += 1) {
     const symbol = grid[y][x];
@@ -374,6 +382,17 @@ for (let y = 0; y <= 100; y += 1) {
     if (symbol === "H") {
       assert.ok(y - x <= -30, `forest tile ${x},${y} escaped the upper hair region`);
       assert.ok(!neighbors.includes("."), `forest tile ${x},${y} must retain a walkable shoreline outline`);
+    }
+    if (symbol === "B") {
+      assert.ok(y - x >= 50, `beard forest tile ${x},${y} escaped the lower beard`);
+      assert.ok(!neighbors.includes("."), `beard forest tile ${x},${y} reached the shoreline`);
+      assert.equal(grid[100 - x][100 - y], "B", `beard forest tile ${x},${y} lacks its screen mirror`);
+      assert.ok(
+        beardPlatformCenters.every(
+          ([platformX, platformY]) => (x - platformX) ** 2 + (y - platformY) ** 2 > 7 ** 2,
+        ),
+        `beard forest tile ${x},${y} overlaps a central resource platform`,
+      );
     }
     if (symbol === "K" && y - x <= -30 && neighbors.includes(".")) waterFacingHairOutline += 1;
   }
@@ -420,12 +439,12 @@ assert.deepEqual(
   "player origins must remain at the left and right minimap vertices",
 );
 assert.deepEqual(
-  assignedLands.map((land) => valueFor("land_id", land.body)),
-  ["LEFT_HOME_ID", "RIGHT_HOME_ID"],
+  assignedLands.map((land) => valueFor("zone", land.body)),
+  ["LEFT_HOME_ZONE", "RIGHT_HOME_ZONE"],
+  "player land zones must remain distinct",
 );
-assert.deepEqual(
-  lands.slice(0, 2).map((land) => valueFor("land_id", land.body)),
-  ["LEFT_HOME_ID", "RIGHT_HOME_ID"],
+assert.ok(
+  lands.slice(0, 2).every((land) => /\bassign_to_player\b/.test(land.body)),
   "assigned player origins must be generated before every neutral raster land",
 );
 for (const land of assignedLands) {
@@ -433,6 +452,11 @@ for (const land of assignedLands) {
   assert.equal(valueFor("number_of_tiles", land.body), "25");
   assert.equal(valueFor("base_size", land.body), "3");
   assert.deepEqual(valuesFor("assign_to_player", land.body).sort(), ["1", "2"]);
+  assert.equal(
+    valueFor("land_id", land.body),
+    undefined,
+    "land_id disables set_place_for_every_player on assigned lands in DE",
+  );
 }
 
 const screenPoint = (u, v) => [(100 + u - v) / 2, (100 + u + v) / 2];
@@ -514,7 +538,7 @@ console.log(`Daut validation passed: ${rmsPath}`);
 console.log("  geometry: 5,591 exact image-to-rms-style terrain tiles on a 101 x 101 grid");
 console.log("  orientation: upright built-in minimap axes, face u=-32..32 and v=-70..74");
 console.log("  topology: one 3,981-tile portrait island and two isolated 805-tile home islands");
-console.log("  start: player-assigned lands first, mirrored 9-villager islands, one Transport Ship each");
+console.log("  start: ID-free assigned lands first, mirrored 9-villager islands, one Transport Ship each");
 console.log("  home economy: 15 gold, 9 stone, standard food, 79 trees, and fish per player");
-console.log("  central treasure: 493 forest-hair tiles, 28 gold, 20 stone, 12 deer, and 5 relics");
+console.log("  central treasure: 493 hair + 21 beard forest tiles, 28 gold, 20 stone, 12 deer, 5 relics");
 console.log("  elevation, terrain connections, and prohibited gameplay modifications: absent");

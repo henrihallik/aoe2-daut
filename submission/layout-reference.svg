@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title description">
-  <title id="title">Daut v0.3.1 upright image-grid map reference</title>
+  <title id="title">Daut v0.3.2 upright image-grid map reference</title>
   <desc id="description">An upright terrain portrait of smiling DauT between two isolated player islands, with central contested resources.</desc>
   <rect width="1600" height="900" fill="#edf0ef"/>
-  <text x="60" y="58" font-family="Arial, sans-serif" font-size="30" font-weight="700" fill="#202725">Daut v0.3.1 | upright central treasure portrait</text>
+  <text x="60" y="58" font-family="Arial, sans-serif" font-size="30" font-weight="700" fill="#202725">Daut v0.3.2 | upright central treasure portrait</text>
   <text x="1540" y="58" text-anchor="end" font-family="Arial, sans-serif" font-size="16" fill="#59635f">DESIGN REFERENCE | NOT AN IN-GAME SCREENSHOT</text>
   <polygon points="510,110 960,335 510,560 60,335" fill="#305db6" stroke="#173f58" stroke-width="5"/>
   <g shape-rendering="crispEdges">
@@ -246,10 +246,10 @@
     <polygon points="217.5,380 222,382.25 217.5,384.5 213,382.25" fill="#e8b478"/>
     <polygon points="393,467.75 397.5,470 393,472.25 388.5,470" fill="#e8b478"/>
     <polygon points="397.5,470 402,472.25 397.5,474.5 393,472.25" fill="#1c1c1c"/>
-    <polygon points="402,472.25 406.5,474.5 402,476.75 397.5,474.5" fill="#1c1c1c"/>
+    <polygon points="402,472.25 406.5,474.5 402,476.75 397.5,474.5" fill="#157615"/>
     <polygon points="406.5,474.5 411,476.75 406.5,479 402,476.75" fill="#1c1c1c"/>
     <polygon points="411,476.75 415.5,479 411,481.25 406.5,479" fill="#1c1c1c"/>
-    <polygon points="415.5,479 420,481.25 415.5,483.5 411,481.25" fill="#1c1c1c"/>
+    <polygon points="415.5,479 420,481.25 415.5,483.5 411,481.25" fill="#157615"/>
     <polygon points="420,481.25 424.5,483.5 420,485.75 415.5,483.5" fill="#c6844e"/>
     <polygon points="424.5,483.5 429,485.75 424.5,488 420,485.75" fill="#c6844e"/>
     <polygon points="429,485.75 433.5,488 429,490.25 424.5,488" fill="#c6844e"/>
@@ -292,7 +292,7 @@
     <polygon points="402,467.75 406.5,470 402,472.25 397.5,470" fill="#1c1c1c"/>
     <polygon points="406.5,470 411,472.25 406.5,474.5 402,472.25" fill="#1c1c1c"/>
     <polygon points="411,472.25 415.5,474.5 411,476.75 406.5,474.5" fill="#1c1c1c"/>
-    <polygon points="415.5,474.5 420,476.75 415.5,479 411,476.75" fill="#1c1c1c"/>
+    <polygon points="415.5,474.5 420,476.75 415.5,479 411,476.75" fill="#157615"/>
     <polygon points="420,476.75 424.5,479 420,481.25 415.5,479" fill="#c6844e"/>
     <polygon points="424.5,479 429,481.25 424.5,483.5 420,481.25" fill="#c6844e"/>
     <polygon points="429,481.25 433.5,483.5 429,485.75 424.5,483.5" fill="#c6844e"/>
@@ -542,7 +542,7 @@
     <polygon points="469.5,479 474,481.25 469.5,483.5 465,481.25" fill="#645441"/>
     <polygon points="474,481.25 478.5,483.5 474,485.75 469.5,483.5" fill="#645441"/>
     <polygon points="478.5,483.5 483,485.75 478.5,488 474,485.75" fill="#645441"/>
-    <polygon points="483,485.75 487.5,488 483,490.25 478.5,488" fill="#1c1c1c"/>
+    <polygon points="483,485.75 487.5,488 483,490.25 478.5,488" fill="#157615"/>
     <polygon points="487.5,488 492,490.25 487.5,492.5 483,490.25" fill="#645441"/>
     <polygon points="492,490.25 496.5,492.5 492,494.75 487.5,492.5" fill="#645441"/>
     <polygon points="496.5,492.5 501,494.75 496.5,497 492,494.75" fill="#645441"/>
@@ -600,8 +600,8 @@
     <polygon points="483,481.25 487.5,483.5 483,485.75 478.5,483.5" fill="#645441"/>
     <polygon points="487.5,483.5 492,485.75 487.5,488 483,485.75" fill="#645441"/>
     <polygon points="492,485.75 496.5,488 492,490.25 487.5,488" fill="#645441"/>
-    <polygon points="496.5,488 501,490.25 496.5,492.5 492,490.25" fill="#1c1c1c"/>
-    <polygon points="501,490.25 505.5,492.5 501,494.75 496.5,492.5" fill="#1c1c1c"/>
+    <polygon points="496.5,488 501,490.25 496.5,492.5 492,490.25" fill="#157615"/>
+    <polygon points="501,490.25 505.5,492.5 501,494.75 496.5,492.5" fill="#157615"/>
     <polygon points="505.5,492.5 510,494.75 505.5,497 501,494.75" fill="#645441"/>
     <polygon points="510,494.75 514.5,497 510,499.25 505.5,497" fill="#645441"/>
     <polygon points="514.5,497 519,499.25 514.5,501.5 510,499.25" fill="#645441"/>
@@ -658,10 +658,10 @@
     <polygon points="483,476.75 487.5,479 483,481.25 478.5,479" fill="#1c1c1c"/>
     <polygon points="487.5,479 492,481.25 487.5,483.5 483,481.25" fill="#645441"/>
     <polygon points="492,481.25 496.5,483.5 492,485.75 487.5,483.5" fill="#645441"/>
-    <polygon points="496.5,483.5 501,485.75 496.5,488 492,485.75" fill="#1c1c1c"/>
-    <polygon points="501,485.75 505.5,488 501,490.25 496.5,488" fill="#1c1c1c"/>
-    <polygon points="505.5,488 510,490.25 505.5,492.5 501,490.25" fill="#1c1c1c"/>
-    <polygon points="510,490.25 514.5,492.5 510,494.75 505.5,492.5" fill="#1c1c1c"/>
+    <polygon points="496.5,483.5 501,485.75 496.5,488 492,485.75" fill="#157615"/>
+    <polygon points="501,485.75 505.5,488 501,490.25 496.5,488" fill="#157615"/>
+    <polygon points="505.5,488 510,490.25 505.5,492.5 501,490.25" fill="#157615"/>
+    <polygon points="510,490.25 514.5,492.5 510,494.75 505.5,492.5" fill="#157615"/>
     <polygon points="514.5,492.5 519,494.75 514.5,497 510,494.75" fill="#645441"/>
     <polygon points="519,494.75 523.5,497 519,499.25 514.5,497" fill="#645441"/>
     <polygon points="523.5,497 528,499.25 523.5,501.5 519,499.25" fill="#645441"/>
@@ -722,9 +722,9 @@
     <polygon points="496.5,479 501,481.25 496.5,483.5 492,481.25" fill="#645441"/>
     <polygon points="501,481.25 505.5,483.5 501,485.75 496.5,483.5" fill="#645441"/>
     <polygon points="505.5,483.5 510,485.75 505.5,488 501,485.75" fill="#1c1c1c"/>
-    <polygon points="510,485.75 514.5,488 510,490.25 505.5,488" fill="#1c1c1c"/>
-    <polygon points="514.5,488 519,490.25 514.5,492.5 510,490.25" fill="#1c1c1c"/>
-    <polygon points="519,490.25 523.5,492.5 519,494.75 514.5,492.5" fill="#1c1c1c"/>
+    <polygon points="510,485.75 514.5,488 510,490.25 505.5,488" fill="#157615"/>
+    <polygon points="514.5,488 519,490.25 514.5,492.5 510,490.25" fill="#157615"/>
+    <polygon points="519,490.25 523.5,492.5 519,494.75 514.5,492.5" fill="#157615"/>
     <polygon points="523.5,492.5 528,494.75 523.5,497 519,494.75" fill="#645441"/>
     <polygon points="528,494.75 532.5,497 528,499.25 523.5,497" fill="#645441"/>
     <polygon points="532.5,497 537,499.25 532.5,501.5 528,499.25" fill="#1c1c1c"/>
@@ -787,8 +787,8 @@
     <polygon points="505.5,479 510,481.25 505.5,483.5 501,481.25" fill="#645441"/>
     <polygon points="510,481.25 514.5,483.5 510,485.75 505.5,483.5" fill="#645441"/>
     <polygon points="514.5,483.5 519,485.75 514.5,488 510,485.75" fill="#645441"/>
-    <polygon points="519,485.75 523.5,488 519,490.25 514.5,488" fill="#1c1c1c"/>
-    <polygon points="523.5,488 528,490.25 523.5,492.5 519,490.25" fill="#1c1c1c"/>
+    <polygon points="519,485.75 523.5,488 519,490.25 514.5,488" fill="#157615"/>
+    <polygon points="523.5,488 528,490.25 523.5,492.5 519,490.25" fill="#157615"/>
     <polygon points="528,490.25 532.5,492.5 528,494.75 523.5,492.5" fill="#1c1c1c"/>
     <polygon points="532.5,492.5 537,494.75 532.5,497 528,494.75" fill="#1c1c1c"/>
     <polygon points="537,494.75 541.5,497 537,499.25 532.5,497" fill="#1c1c1c"/>
@@ -856,7 +856,7 @@
     <polygon points="510,476.75 514.5,479 510,481.25 505.5,479" fill="#645441"/>
     <polygon points="514.5,479 519,481.25 514.5,483.5 510,481.25" fill="#c6844e"/>
     <polygon points="519,481.25 523.5,483.5 519,485.75 514.5,483.5" fill="#645441"/>
-    <polygon points="523.5,483.5 528,485.75 523.5,488 519,485.75" fill="#1c1c1c"/>
+    <polygon points="523.5,483.5 528,485.75 523.5,488 519,485.75" fill="#157615"/>
     <polygon points="528,485.75 532.5,488 528,490.25 523.5,488" fill="#645441"/>
     <polygon points="532.5,488 537,490.25 532.5,492.5 528,490.25" fill="#1c1c1c"/>
     <polygon points="537,490.25 541.5,492.5 537,494.75 532.5,492.5" fill="#1c1c1c"/>
@@ -928,7 +928,7 @@
     <polygon points="523.5,479 528,481.25 523.5,483.5 519,481.25" fill="#645441"/>
     <polygon points="528,481.25 532.5,483.5 528,485.75 523.5,483.5" fill="#645441"/>
     <polygon points="532.5,483.5 537,485.75 532.5,488 528,485.75" fill="#1c1c1c"/>
-    <polygon points="537,485.75 541.5,488 537,490.25 532.5,488" fill="#1c1c1c"/>
+    <polygon points="537,485.75 541.5,488 537,490.25 532.5,488" fill="#157615"/>
     <polygon points="541.5,488 546,490.25 541.5,492.5 537,490.25" fill="#1c1c1c"/>
     <polygon points="546,490.25 550.5,492.5 546,494.75 541.5,492.5" fill="#1c1c1c"/>
     <polygon points="550.5,492.5 555,494.75 550.5,497 546,494.75" fill="#1c1c1c"/>
@@ -1368,7 +1368,7 @@
     <polygon points="496.5,438.5 501,440.75 496.5,443 492,440.75" fill="#c6844e"/>
     <polygon points="501,440.75 505.5,443 501,445.25 496.5,443" fill="#c6844e"/>
     <polygon points="505.5,443 510,445.25 505.5,447.5 501,445.25" fill="#1c1c1c"/>
-    <polygon points="510,445.25 514.5,447.5 510,449.75 505.5,447.5" fill="#1c1c1c"/>
+    <polygon points="510,445.25 514.5,447.5 510,449.75 505.5,447.5" fill="#157615"/>
     <polygon points="514.5,447.5 519,449.75 514.5,452 510,449.75" fill="#1c1c1c"/>
     <polygon points="519,449.75 523.5,452 519,454.25 514.5,452" fill="#1c1c1c"/>
     <polygon points="523.5,452 528,454.25 523.5,456.5 519,454.25" fill="#c6844e"/>
@@ -1605,7 +1605,7 @@
     <polygon points="591,472.25 595.5,474.5 591,476.75 586.5,474.5" fill="#1c1c1c"/>
     <polygon points="595.5,474.5 600,476.75 595.5,479 591,476.75" fill="#1c1c1c"/>
     <polygon points="600,476.75 604.5,479 600,481.25 595.5,479" fill="#1c1c1c"/>
-    <polygon points="604.5,479 609,481.25 604.5,483.5 600,481.25" fill="#1c1c1c"/>
+    <polygon points="604.5,479 609,481.25 604.5,483.5 600,481.25" fill="#157615"/>
     <polygon points="609,481.25 613.5,483.5 609,485.75 604.5,483.5" fill="#645441"/>
     <polygon points="613.5,483.5 618,485.75 613.5,488 609,485.75" fill="#645441"/>
     <polygon points="226.5,285.5 231,287.75 226.5,290 222,287.75" fill="#e8b478"/>
@@ -1671,7 +1671,7 @@
     <polygon points="591,467.75 595.5,470 591,472.25 586.5,470" fill="#1c1c1c"/>
     <polygon points="595.5,470 600,472.25 595.5,474.5 591,472.25" fill="#1c1c1c"/>
     <polygon points="600,472.25 604.5,474.5 600,476.75 595.5,474.5" fill="#1c1c1c"/>
-    <polygon points="604.5,474.5 609,476.75 604.5,479 600,476.75" fill="#1c1c1c"/>
+    <polygon points="604.5,474.5 609,476.75 604.5,479 600,476.75" fill="#157615"/>
     <polygon points="609,476.75 613.5,479 609,481.25 604.5,479" fill="#645441"/>
     <polygon points="613.5,479 618,481.25 613.5,483.5 609,481.25" fill="#645441"/>
     <polygon points="253.5,294.5 258,296.75 253.5,299 249,296.75" fill="#e8b478"/>
@@ -1788,7 +1788,7 @@
     <polygon points="604.5,465.5 609,467.75 604.5,470 600,467.75" fill="#1c1c1c"/>
     <polygon points="609,467.75 613.5,470 609,472.25 604.5,470" fill="#1c1c1c"/>
     <polygon points="613.5,470 618,472.25 613.5,474.5 609,472.25" fill="#645441"/>
-    <polygon points="618,472.25 622.5,474.5 618,476.75 613.5,474.5" fill="#1c1c1c"/>
+    <polygon points="618,472.25 622.5,474.5 618,476.75 613.5,474.5" fill="#157615"/>
     <polygon points="622.5,474.5 627,476.75 622.5,479 618,476.75" fill="#1c1c1c"/>
     <polygon points="370.5,344 375,346.25 370.5,348.5 366,346.25" fill="#c6844e"/>
     <polygon points="375,346.25 379.5,348.5 375,350.75 370.5,348.5" fill="#645441"/>
@@ -5632,12 +5632,12 @@
     <text x="1045" y="513" font-size="21" font-weight="700">Competitive structure</text>
     <text x="1045" y="551" font-size="18">Two isolated, mirrored home islands</text>
     <text x="1045" y="585" font-size="18">One starting Transport Ship per player</text>
-    <text x="1045" y="619" font-size="18">Forest hair plus gold, stone, hunt, and relics</text>
+    <text x="1045" y="619" font-size="18">Forest hair/beard plus gold, stone, hunt, relics</text>
     <text x="1045" y="653" font-size="18">Water control decides access to the treasure</text>
     <line x1="1045" y1="692" x2="1500" y2="692" stroke="#d1d6d3" stroke-width="2"/>
     <circle cx="1054" cy="733" r="7" fill="#f1c232"/><text x="1072" y="739" font-size="16">gold</text>
     <circle cx="1150" cy="733" r="7" fill="#8d949a"/><text x="1168" y="739" font-size="16">stone</text>
-    <circle cx="1260" cy="733" r="7" fill="#157615"/><text x="1278" y="739" font-size="16">forest hair</text>
+    <circle cx="1260" cy="733" r="7" fill="#157615"/><text x="1278" y="739" font-size="16">forest</text>
     <circle cx="1360" cy="733" r="7" fill="#a66e42"/><text x="1378" y="739" font-size="16">hunt</text>
     <circle cx="1450" cy="733" r="7" fill="#ffffff" stroke="#202725"/><text x="1468" y="739" font-size="16">relic</text>
     <text x="1045" y="785" font-size="15" fill="#68736e">Blue/red dots mark the player Town Center origins.</text>
