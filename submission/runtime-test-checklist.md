@@ -27,9 +27,10 @@ Static validators cannot reproduce the Definitive Edition map generator. Complet
 
 - [ ] Confirm every player receives 8 sheep, 2 boar, 4 deer, 6 berries, 15 gold, 9 stone, both wood groups, and both fish groups.
 - [ ] Confirm the central island contains four 7-tile gold piles and four 5-tile stone piles.
-- [ ] Confirm both 45-tree central wood groups and both 6-deer central herds appear.
-- [ ] Confirm five relics form a crown across the upper hair region.
-- [ ] Confirm the central platforms remain reachable and no resource is trapped in water or dark-detail terrain.
+- [ ] Confirm the green interior of the hair is dense, contiguous, harvestable forest while its dark shoreline outline remains visible.
+- [ ] Confirm both 6-deer central herds appear.
+- [ ] Confirm five relics form a crown across the upper hair region and can be reached after cutting into the forest.
+- [ ] Confirm the central platforms remain reachable and no resource is trapped in water or an unintended terrain pocket.
 
 ## Competitive Seed Pass
 

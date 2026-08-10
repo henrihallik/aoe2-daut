@@ -17,7 +17,7 @@ const gridSource = readFileSync(gridPath, "utf8");
 const gridHash = createHash("sha256").update(gridSource).digest("hex");
 assert.equal(
   gridHash,
-  "b5680490d8336a9c8fce7ee9f85fcea720feec874ba21fbc3722aab2180ca31a",
+  "d23df46b6d8ee29f0f713aefa368cc77e96069eba44919bb996c36c3afd975ba",
   "the reviewed portrait grid changed",
 );
 
@@ -25,20 +25,21 @@ const grid = gridSource.trimEnd().split("\n");
 assert.equal(grid.length, 101, "portrait grid must have exactly 101 rows");
 for (const [index, row] of grid.entries()) {
   assert.equal(row.length, 101, `portrait grid row ${index} must have exactly 101 columns`);
-  assert.match(row, /^[.AGKDMLW]+$/, `portrait grid row ${index} contains an unknown symbol`);
+  assert.match(row, /^[.AGHKDMLW]+$/, `portrait grid row ${index} contains an unknown symbol`);
 }
 
 const palette = {
   A: { alias: "HOME_BEACH", id: 2, color: "#e8b478", label: "home beach" },
   G: { alias: "HOME_GROUND", id: 0, color: "#339727", label: "home grass" },
-  K: { alias: "BLACK_DETAIL", id: 129, color: "#1c1c1c", label: "hair and dark detail" },
+  H: { alias: "HAIR_FOREST", id: 19, color: "#157615", label: "harvestable hair forest" },
+  K: { alias: "BLACK_DETAIL", id: 129, color: "#1c1c1c", label: "hair outline and dark detail" },
   D: { alias: "FACE_SHADOW", id: 76, color: "#645441", label: "deep face shadow" },
   M: { alias: "FACE_MID", id: 41, color: "#c6844e", label: "mid face tone" },
   L: { alias: "FACE_LIGHT", id: 79, color: "#e8b478", label: "light face tone" },
   W: { alias: "FACE_WHITE", id: 35, color: "#98c0f0", label: "eye and tooth highlight" },
 };
 
-const expectedCounts = { ".": 5378, A: 208, G: 634, K: 1051, D: 796, M: 1078, L: 1040, W: 16 };
+const expectedCounts = { ".": 4610, A: 240, G: 1370, H: 493, K: 558, D: 796, M: 1078, L: 1040, W: 16 };
 const counts = {};
 for (const row of grid) {
   for (const symbol of row) counts[symbol] = (counts[symbol] ?? 0) + 1;
@@ -52,7 +53,7 @@ for (let x = 0; x <= 100; x += 1) {
     if (symbol !== ".") pixelTiles.push({ x, y, symbol });
   }
 }
-assert.equal(pixelTiles.length, 4823, "portrait and home-island tile count drifted");
+assert.equal(pixelTiles.length, 5591, "portrait and home-island tile count drifted");
 
 function screenPoint(u, v) {
   assert.ok(Number.isInteger((u - v) / 2), `screen point ${u},${v} does not map to whole RMS coordinates`);
@@ -71,8 +72,6 @@ const platforms = [
   { id: "STONE_UPPER_RIGHT_ID", value: 212, type: "stone", u: 30, v: 6, terrain: "FACE_MID", tiles: 36, base: 3 },
   { id: "STONE_LOWER_LEFT_ID", value: 213, type: "stone", u: -10, v: 52, terrain: "FACE_MID", tiles: 36, base: 3 },
   { id: "STONE_LOWER_RIGHT_ID", value: 214, type: "stone", u: 10, v: 52, terrain: "FACE_MID", tiles: 36, base: 3 },
-  { id: "WOOD_LEFT_ID", value: 221, type: "wood", u: -18, v: -52, terrain: "BLACK_DETAIL", tiles: 90, base: 5 },
-  { id: "WOOD_RIGHT_ID", value: 222, type: "wood", u: 18, v: -52, terrain: "BLACK_DETAIL", tiles: 90, base: 5 },
   { id: "HUNT_LEFT_ID", value: 231, type: "hunt", u: -14, v: 20, terrain: "FACE_LIGHT", tiles: 36, base: 3 },
   { id: "HUNT_RIGHT_ID", value: 232, type: "hunt", u: 14, v: 20, terrain: "FACE_LIGHT", tiles: 36, base: 3 },
   { id: "RELIC_LEFT_OUTER_ID", value: 241, type: "relic", u: -26, v: -46, terrain: "BLACK_DETAIL", tiles: 0, base: 1 },
@@ -137,7 +136,6 @@ function centralResourceObject(platform) {
   const definitions = {
     gold: { object: "GOLD", count: 7, radius: 3, grouping: "set_tight_grouping" },
     stone: { object: "STONE", count: 5, radius: 2, grouping: "set_tight_grouping" },
-    wood: { object: "START_TREE", count: 45, radius: 6, grouping: "set_tight_grouping" },
     hunt: { object: "START_HUNTABLE", count: 6, radius: 4, grouping: "set_loose_grouping" },
   };
   const definition = definitions[platform.type];
@@ -170,7 +168,7 @@ const centralObjects = platforms.map(centralResourceObject).join("\n\n");
 
 const rms = `/* Compatibility: Age of Empires II: Definitive Edition */
 /*
-    Daut v0.3.0
+    Daut v0.3.1
     The Garrison 2026 map competition runtime-test candidate.
 
     Geometry method:
@@ -188,8 +186,10 @@ const rms = `/* Compatibility: Age of Empires II: Definitive Edition */
       - isolated 9-villager home islands at the left and right map vertices
       - one starting Transport Ship per player
       - an upright central DauT portrait island reached only by water
-      - 28 neutral gold, 20 neutral stone, 90 neutral trees, 12 neutral deer,
-        and five crown-shaped relic positions on the portrait
+      - 493 harvestable forest tiles form the interior of the hair while a
+        dark shoreline outline preserves the portrait silhouette
+      - 28 neutral gold, 20 neutral stone, 12 neutral deer, and five
+        crown-shaped relic positions on the portrait
       - no elevation, triggers, XS, scripted income, capturable buildings,
         or unit/building attribute changes
 */
@@ -242,13 +242,13 @@ effect_amount MOD_RESOURCE AMOUNT_STARTING_FOOD ATTR_ADD -100
 base_terrain WATER_RING
 enable_waves 0
 
+/* Establish player origins before the thousands of neutral raster lands. */
+${homeLand("left", "LEFT_HOME_ID", "LEFT_HOME_ZONE", 13, 13, true)}
+
+${homeLand("right", "RIGHT_HOME_ID", "RIGHT_HOME_ZONE", 87, 87, false)}
+
 /* Exact per-tile image geometry generated from portrait-grid.txt. */
 ${pixelLands}
-
-/* Assigned origins sit inside the two rendered home islands. */
-${homeLand("left", "LEFT_HOME_ID", "LEFT_HOME_ZONE", 10, 10, true)}
-
-${homeLand("right", "RIGHT_HOME_ID", "RIGHT_HOME_ZONE", 90, 90, false)}
 
 /* Fixed central platforms make every contested resource deterministic. */
 ${platformLands}
@@ -573,7 +573,6 @@ function svgForMap() {
   const markerColors = {
     gold: "#f1c232",
     stone: "#8d949a",
-    wood: "#2d7b3f",
     hunt: "#a66e42",
     relic: "#ffffff",
   };
@@ -584,15 +583,15 @@ function svgForMap() {
       return `<circle cx="${point.x}" cy="${point.y}" r="${radius}" fill="${markerColors[platform.type]}" stroke="#202725" stroke-width="2"/>`;
     })
     .join("\n    ");
-  const leftHome = mapPoint(10, 10);
-  const rightHome = mapPoint(90, 90);
+  const leftHome = mapPoint(13, 13);
+  const rightHome = mapPoint(87, 87);
 
   return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title description">
-  <title id="title">Daut v0.3 upright image-grid map reference</title>
+  <title id="title">Daut v0.3.1 upright image-grid map reference</title>
   <desc id="description">An upright terrain portrait of smiling DauT between two isolated player islands, with central contested resources.</desc>
   <rect width="1600" height="900" fill="#edf0ef"/>
-  <text x="60" y="58" font-family="Arial, sans-serif" font-size="30" font-weight="700" fill="#202725">Daut v0.3 | upright central treasure portrait</text>
+  <text x="60" y="58" font-family="Arial, sans-serif" font-size="30" font-weight="700" fill="#202725">Daut v0.3.1 | upright central treasure portrait</text>
   <text x="1540" y="58" text-anchor="end" font-family="Arial, sans-serif" font-size="16" fill="#59635f">DESIGN REFERENCE | NOT AN IN-GAME SCREENSHOT</text>
   <polygon points="${mapPoint(100, 0).x},${mapPoint(100, 0).y} ${mapPoint(100, 100).x},${mapPoint(100, 100).y} ${mapPoint(0, 100).x},${mapPoint(0, 100).y} ${mapPoint(0, 0).x},${mapPoint(0, 0).y}" fill="#305db6" stroke="#173f58" stroke-width="5"/>
   <g shape-rendering="crispEdges">
@@ -607,7 +606,7 @@ function svgForMap() {
   <g font-family="Arial, sans-serif" fill="#26302c">
     <text x="1045" y="150" font-size="18" font-weight="700" fill="#9b5e36">IMAGE-TO-RMS TILE PRINCIPLE</text>
     <text x="1045" y="202" font-size="32" font-weight="700">Recognizable geometry</text>
-    <text x="1045" y="240" font-size="18" fill="#5b6661">4,823 exact image tiles | no terrain connections</text>
+    <text x="1045" y="240" font-size="18" fill="#5b6661">5,591 exact raster tiles | no terrain connections</text>
     <line x1="1045" y1="272" x2="1500" y2="272" stroke="#d1d6d3" stroke-width="2"/>
     <text x="1045" y="320" font-size="21" font-weight="700">Corrected orientation</text>
     <text x="1045" y="358" font-size="18">Screen horizontal = map x + y</text>
@@ -617,12 +616,12 @@ function svgForMap() {
     <text x="1045" y="513" font-size="21" font-weight="700">Competitive structure</text>
     <text x="1045" y="551" font-size="18">Two isolated, mirrored home islands</text>
     <text x="1045" y="585" font-size="18">One starting Transport Ship per player</text>
-    <text x="1045" y="619" font-size="18">Central gold, stone, wood, hunt, and relics</text>
+    <text x="1045" y="619" font-size="18">Forest hair plus gold, stone, hunt, and relics</text>
     <text x="1045" y="653" font-size="18">Water control decides access to the treasure</text>
     <line x1="1045" y1="692" x2="1500" y2="692" stroke="#d1d6d3" stroke-width="2"/>
     <circle cx="1054" cy="733" r="7" fill="#f1c232"/><text x="1072" y="739" font-size="16">gold</text>
     <circle cx="1150" cy="733" r="7" fill="#8d949a"/><text x="1168" y="739" font-size="16">stone</text>
-    <circle cx="1260" cy="733" r="7" fill="#2d7b3f"/><text x="1278" y="739" font-size="16">wood</text>
+    <circle cx="1260" cy="733" r="7" fill="#157615"/><text x="1278" y="739" font-size="16">forest hair</text>
     <circle cx="1360" cy="733" r="7" fill="#a66e42"/><text x="1378" y="739" font-size="16">hunt</text>
     <circle cx="1450" cy="733" r="7" fill="#ffffff" stroke="#202725"/><text x="1468" y="739" font-size="16">relic</text>
     <text x="1045" y="785" font-size="15" fill="#68736e">Blue/red dots mark the player Town Center origins.</text>

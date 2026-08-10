@@ -2,7 +2,7 @@
 
 `Daut` is an unconventional competitive 1v1 island map for Age of Empires II: Definitive Edition. Two players begin on isolated islands at the left and right vertices of the built-in minimap. Between them is a large, upright terrain portrait of a smiling DauT containing the map's richest neutral resources and five relics.
 
-The current `v0.3.0` build replaces the failed scanline renderer with exact per-tile image geometry. Its 101 x 101 reviewed terrain grid produces a recognizable portrait without relying on terrain connections or elevation. This remains a runtime-test candidate until its generation and balance have been checked in the live game.
+The current `v0.3.1` build uses exact per-tile image geometry. Its 101 x 101 reviewed terrain grid produces a recognizable portrait without relying on terrain connections or elevation. Player-assigned lands are generated before the neutral portrait raster so the game anchors both players to the intended side islands. This remains a runtime-test candidate until the revised starts and forest hair have been checked in the live game.
 
 ## Download
 
@@ -46,12 +46,13 @@ node tools/generate-portrait.mjs
 
 ## Competitive Layout
 
-- Two mirrored 421-tile home islands separated from the center by navigable water
+- Two mirrored 805-tile home islands separated from the center by navigable water
 - 9 villagers, one Town Center, two houses, one scout, and one Transport Ship per player
 - 8 sheep, 2 boar, 4 deer, and 6 berries per player
 - 15 gold, 9 stone, 79 trees, 4 shore fish, and 6 deep fish per player
 - One isolated 3,981-tile central portrait island
-- 28 neutral gold, 20 neutral stone, 90 neutral trees, and 12 neutral deer in mirrored central positions
+- 493 harvestable forest tiles form the interior of the hair; a dark walkable outline preserves its minimap silhouette
+- 28 neutral gold, 20 neutral stone, and 12 neutral deer in mirrored central positions
 - 5 fixed relics forming a crown across the portrait's hair
 - No elevation, land connections, triggers, XS, scripted income, capturable buildings, or unit/building attribute changes
 
@@ -66,7 +67,7 @@ node tools/generate-portrait.mjs --check
 node tools/validate-rms.mjs
 ```
 
-The validator reconstructs every grid coordinate, verifies the three disconnected landmasses, checks the corrected minimap axes, validates mirrored starts and central platforms, and confirms the complete 9-villager economy.
+The validator reconstructs every grid coordinate, verifies the three disconnected landmasses, checks the corrected minimap axes, requires both assigned player lands to precede all neutral raster lands, validates the forest-hair boundary and central platforms, and confirms the complete 9-villager economy.
 
 Static checks cannot reproduce the Definitive Edition map generator. Complete [`submission/runtime-test-checklist.md`](submission/runtime-test-checklist.md) before treating this candidate as submission-ready.
 

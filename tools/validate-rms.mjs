@@ -179,6 +179,7 @@ const expectedConstants = new Map([
   ["WATER_RING", 1],
   ["HOME_BEACH", 2],
   ["HOME_GROUND", 0],
+  ["HAIR_FOREST", 19],
   ["BLACK_DETAIL", 129],
   ["FACE_SHADOW", 76],
   ["FACE_MID", 41],
@@ -203,8 +204,6 @@ const expectedConstants = new Map([
   ["STONE_UPPER_RIGHT_ID", 212],
   ["STONE_LOWER_LEFT_ID", 213],
   ["STONE_LOWER_RIGHT_ID", 214],
-  ["WOOD_LEFT_ID", 221],
-  ["WOOD_RIGHT_ID", 222],
   ["HUNT_LEFT_ID", 231],
   ["HUNT_RIGHT_ID", 232],
   ["RELIC_LEFT_OUTER_ID", 241],
@@ -241,6 +240,7 @@ const terrainIds = [
   "WATER_RING",
   "HOME_BEACH",
   "HOME_GROUND",
+  "HAIR_FOREST",
   "BLACK_DETAIL",
   "FACE_SHADOW",
   "FACE_MID",
@@ -249,6 +249,7 @@ const terrainIds = [
 ].map((name) => constants.get(name));
 assert.ok(!terrainIds.includes(45), "terrain 45 changes building damage");
 assert.ok(!terrainIds.includes(47), "terrain 47 has known pathfinding defects");
+assert.equal(constants.get("HAIR_FOREST"), 19, "hair must use harvestable forest terrain");
 assert.equal(constants.get("BLACK_DETAIL"), 129, "dark detail must use safe black-walkable terrain");
 assert.equal(constants.get("WATER_RING"), 1, "the sea must remain dockable around both homes");
 
@@ -270,24 +271,25 @@ assert.deepEqual(valuesFor("percent_chance", randomBlocks[0]), ["50", "50"]);
 
 assert.equal(
   createHash("sha256").update(gridSource).digest("hex"),
-  "b5680490d8336a9c8fce7ee9f85fcea720feec874ba21fbc3722aab2180ca31a",
+  "d23df46b6d8ee29f0f713aefa368cc77e96069eba44919bb996c36c3afd975ba",
   "reviewed portrait grid hash drifted",
 );
 assert.equal(grid.length, 101, "portrait grid must have 101 rows");
 const symbolToTerrain = new Map([
   ["A", "HOME_BEACH"],
   ["G", "HOME_GROUND"],
+  ["H", "HAIR_FOREST"],
   ["K", "BLACK_DETAIL"],
   ["D", "FACE_SHADOW"],
   ["M", "FACE_MID"],
   ["L", "FACE_LIGHT"],
   ["W", "FACE_WHITE"],
 ]);
-const expectedGridCounts = { ".": 5378, A: 208, G: 634, K: 1051, D: 796, M: 1078, L: 1040, W: 16 };
+const expectedGridCounts = { ".": 4610, A: 240, G: 1370, H: 493, K: 558, D: 796, M: 1078, L: 1040, W: 16 };
 const gridCounts = {};
 for (const [y, row] of grid.entries()) {
   assert.equal(row.length, 101, `portrait grid row ${y} width drifted`);
-  assert.match(row, /^[.AGKDMLW]+$/);
+  assert.match(row, /^[.AGHKDMLW]+$/);
   for (const symbol of row) gridCounts[symbol] = (gridCounts[symbol] ?? 0) + 1;
 }
 assert.deepEqual(gridCounts, expectedGridCounts, "portrait grid tone counts drifted");
@@ -331,7 +333,7 @@ for (let y = 0; y <= 100; y += 1) {
 }
 assert.deepEqual(
   components.sort((a, b) => b - a),
-  [3981, 421, 421],
+  [3981, 805, 805],
   "the portrait and two home islands must remain three separate landmasses",
 );
 
@@ -345,7 +347,7 @@ for (let y = 0; y <= 100; y += 1) {
 const faceCoordinates = [];
 for (let y = 0; y <= 100; y += 1) {
   for (let x = 0; x <= 100; x += 1) {
-    if ("KDMLW".includes(grid[y][x])) faceCoordinates.push({ u: x + y - 100, v: y - x });
+    if ("HKDMLW".includes(grid[y][x])) faceCoordinates.push({ u: x + y - 100, v: y - x });
   }
 }
 assert.deepEqual(
@@ -359,12 +361,31 @@ assert.deepEqual(
   "upright portrait screen-space bounds drifted",
 );
 
+let waterFacingHairOutline = 0;
+for (let y = 0; y <= 100; y += 1) {
+  for (let x = 0; x <= 100; x += 1) {
+    const symbol = grid[y][x];
+    const neighbors = [
+      grid[y - 1]?.[x],
+      grid[y + 1]?.[x],
+      grid[y]?.[x - 1],
+      grid[y]?.[x + 1],
+    ];
+    if (symbol === "H") {
+      assert.ok(y - x <= -30, `forest tile ${x},${y} escaped the upper hair region`);
+      assert.ok(!neighbors.includes("."), `forest tile ${x},${y} must retain a walkable shoreline outline`);
+    }
+    if (symbol === "K" && y - x <= -30 && neighbors.includes(".")) waterFacingHairOutline += 1;
+  }
+}
+assert.equal(waterFacingHairOutline, 34, "the dark water-facing hair outline drifted");
+
 const lands = blocksFor("create_land", code, false);
-assert.equal(lands.length, 4842, "image tiles, homes, or central platforms are missing");
+assert.equal(lands.length, 5608, "image tiles, homes, or central platforms are missing");
 const pixelLands = lands.filter(
   (land) => !valueFor("land_id", land.body) && !/\bassign_to_player\b/.test(land.body),
 );
-assert.equal(pixelLands.length, 4823, "every non-water image pixel requires exactly one land");
+assert.equal(pixelLands.length, 5591, "every non-water image pixel requires exactly one land");
 const pixelLandByPosition = new Map();
 for (const land of pixelLands) {
   const position = pairFor("land_position", land.body);
@@ -393,14 +414,19 @@ assert.equal(assignedLands.length, 2, "only the two side islands may set player 
 assert.deepEqual(
   assignedLands.map((land) => pairFor("land_position", land.body)),
   [
-    [10, 10],
-    [90, 90],
+    [13, 13],
+    [87, 87],
   ],
   "player origins must remain at the left and right minimap vertices",
 );
 assert.deepEqual(
   assignedLands.map((land) => valueFor("land_id", land.body)),
   ["LEFT_HOME_ID", "RIGHT_HOME_ID"],
+);
+assert.deepEqual(
+  lands.slice(0, 2).map((land) => valueFor("land_id", land.body)),
+  ["LEFT_HOME_ID", "RIGHT_HOME_ID"],
+  "assigned player origins must be generated before every neutral raster land",
 );
 for (const land of assignedLands) {
   assert.equal(valueFor("terrain_type", land.body), "HOME_GROUND");
@@ -419,8 +445,6 @@ const platformExpectations = new Map([
   ["STONE_UPPER_RIGHT_ID", { type: "STONE", position: screenPoint(30, 6), terrain: "FACE_MID", tiles: "36", base: "3", count: 5 }],
   ["STONE_LOWER_LEFT_ID", { type: "STONE", position: screenPoint(-10, 52), terrain: "FACE_MID", tiles: "36", base: "3", count: 5 }],
   ["STONE_LOWER_RIGHT_ID", { type: "STONE", position: screenPoint(10, 52), terrain: "FACE_MID", tiles: "36", base: "3", count: 5 }],
-  ["WOOD_LEFT_ID", { type: "START_TREE", position: screenPoint(-18, -52), terrain: "BLACK_DETAIL", tiles: "90", base: "5", count: 45 }],
-  ["WOOD_RIGHT_ID", { type: "START_TREE", position: screenPoint(18, -52), terrain: "BLACK_DETAIL", tiles: "90", base: "5", count: 45 }],
   ["HUNT_LEFT_ID", { type: "START_HUNTABLE", position: screenPoint(-14, 20), terrain: "FACE_LIGHT", tiles: "36", base: "3", count: 6 }],
   ["HUNT_RIGHT_ID", { type: "START_HUNTABLE", position: screenPoint(14, 20), terrain: "FACE_LIGHT", tiles: "36", base: "3", count: 6 }],
   ["RELIC_LEFT_OUTER_ID", { type: "RELIC", position: screenPoint(-26, -46), terrain: "BLACK_DETAIL", tiles: "0", base: "1", count: 1 }],
@@ -474,7 +498,7 @@ for (const block of perPlayer) {
 
 assert.equal(totalFor("GOLD", neutral), 28, "central portrait must contain 28 neutral gold tiles");
 assert.equal(totalFor("STONE", neutral), 20, "central portrait must contain 20 neutral stone tiles");
-assert.equal(totalFor("START_TREE", neutral), 90, "central portrait must contain 90 neutral trees");
+assert.equal(totalFor("START_TREE", neutral), 0, "portrait wood must come from forest terrain, not failed tree objects");
 assert.equal(totalFor("START_HUNTABLE", neutral), 12, "central portrait must contain 12 neutral deer");
 assert.equal(totalFor("RELIC", neutral), 5, "central portrait must contain five relics");
 assert.equal(neutral.length, platformExpectations.size, "only deterministic central treasure may be neutral");
@@ -487,10 +511,10 @@ assert.equal(transports.length, 1, "each player requires one starting transport 
 assert.equal(valueFor("terrain_to_place_on", transports[0].body), "WATER_RING");
 
 console.log(`Daut validation passed: ${rmsPath}`);
-console.log("  geometry: 4,823 exact image-to-rms-style terrain tiles on a 101 x 101 grid");
+console.log("  geometry: 5,591 exact image-to-rms-style terrain tiles on a 101 x 101 grid");
 console.log("  orientation: upright built-in minimap axes, face u=-32..32 and v=-70..74");
-console.log("  topology: one 3,981-tile portrait island and two isolated 421-tile home islands");
-console.log("  start: mirrored 9-villager side islands with one Transport Ship per player");
+console.log("  topology: one 3,981-tile portrait island and two isolated 805-tile home islands");
+console.log("  start: player-assigned lands first, mirrored 9-villager islands, one Transport Ship each");
 console.log("  home economy: 15 gold, 9 stone, standard food, 79 trees, and fish per player");
-console.log("  central treasure: 28 gold, 20 stone, 90 trees, 12 deer, and 5 relics");
+console.log("  central treasure: 493 forest-hair tiles, 28 gold, 20 stone, 12 deer, and 5 relics");
 console.log("  elevation, terrain connections, and prohibited gameplay modifications: absent");

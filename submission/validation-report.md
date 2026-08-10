@@ -2,18 +2,18 @@
 
 Date: 2026-08-10
 
-This report covers the `v0.3.0` image-grid runtime-test candidate. Static checks validate the generated source contract. Only Age of Empires II: Definitive Edition can prove generation speed, object placement, pathing, AI behavior, transport behavior, runtime stability, terrain colors, and live minimap readability.
+This report covers the `v0.3.1` image-grid runtime-test candidate. Static checks validate the generated source contract. Only Age of Empires II: Definitive Edition can prove generation speed, object placement, pathing, AI behavior, transport behavior, runtime stability, terrain colors, and live minimap readability.
 
 ## Artifact Hashes
 
 | Artifact | SHA-256 |
 | --- | --- |
-| `Daut.rms` | `6a07d3a1baa5bd201758d57418f9a65f658f584e5f9926723d2d4acbc7e4aefd` |
-| `tools/portrait-grid.txt` | `b5680490d8336a9c8fce7ee9f85fcea720feec874ba21fbc3722aab2180ca31a` |
-| `tools/generate-portrait.mjs` | `119208735901c0602bff3d0115e1b5b138c11cccd37fa0e5a0f7bc674c882efa` |
-| `tools/validate-rms.mjs` | `7f9d87d0130c0f13e8c434ba53443c5d393d70c9bf3d685f1fa65febb4789167` |
-| `submission/layout-reference.svg` | `64f1df39766b19d231a9de90f33c15881d1b7dcba0372c4306941f36d3460dbe` |
-| `submission/layout-reference.png` | `b1d53241a4d25f307e5fa62deb2d77f325309f7e46891ec393bcb9f6e2e459c4` |
+| `Daut.rms` | `069c0ba25251db40b310483064aa8610c5d412c4d300a73a831a6580fffe3665` |
+| `tools/portrait-grid.txt` | `d23df46b6d8ee29f0f713aefa368cc77e96069eba44919bb996c36c3afd975ba` |
+| `tools/generate-portrait.mjs` | `700878c7801f2aef341939740bb53fc308d5452e86032da3bd6adb6d1143faa9` |
+| `tools/validate-rms.mjs` | `e060409922abac1ccd98808ef8a6ceb9095395abdbbd81607e9f3fca7f916ec4` |
+| `submission/layout-reference.svg` | `c8f8873384b1b5e785e33f60bb1f8998bd2ad6131811fd1ccc2b34842f28b7b7` |
+| `submission/layout-reference.png` | `4ce52b5ae576aeedac90189eef0fe13e0c86b4cb919896c1abb89562a9712795` |
 
 ## Passed Checks
 
@@ -29,8 +29,9 @@ Result: pass.
 
 - `Daut.rms` and `submission/layout-reference.svg` exactly match the reviewed terrain grid and generator.
 - The source grid contains exactly 101 rows and 101 columns.
-- Exactly 4,823 non-water pixels become fixed zero-size lands using the `image-to-rms` per-tile principle.
-- The RMS contains 4,842 authored lands: 4,823 image tiles, 2 assigned starts, and 17 deterministic central platforms.
+- Exactly 5,591 non-water pixels become fixed zero-size lands using the `image-to-rms` per-tile principle.
+- The RMS contains 5,608 authored lands: 2 assigned starts, 5,591 image tiles, and 15 deterministic central platforms.
+- The two assigned player lands are the first lands in the script, before every neutral raster land.
 - The generated portrait uses corrected minimap axes: horizontal `x + y`, vertical `y - x`.
 
 ### Map-Specific Contract Validator
@@ -44,12 +45,13 @@ node tools/validate-rms.mjs
 Result: pass.
 
 - Sections, braces, comments, conditional control flow, and the independent 50/50 player-side swap are valid.
-- The grid contains exactly three disconnected components: one 3,981-tile portrait and two 421-tile home islands.
+- The grid contains exactly three disconnected components: one 3,981-tile portrait and two 805-tile home islands.
 - Home-island pixels, assigned origins, starting units, and home resources are mirrored.
 - The portrait occupies screen-space bounds `u=-32..32`, `v=-70..74`, keeping hair above the face and chin below it.
 - Each player receives a Town Center, 9 villagers, 2 houses, a scout, a Transport Ship, standard opening food, 15 gold, 9 stone, 79 trees, and fish.
-- The portrait contains 28 neutral gold, 20 neutral stone, 90 neutral trees, 12 neutral deer, and 5 relics at fixed mirrored platforms.
-- Base water uses dockable terrain ID 1. Dark facial detail uses safe black-walkable terrain ID 129.
+- The portrait contains 493 harvestable hair-forest tiles, 28 neutral gold, 20 neutral stone, 12 neutral deer, and 5 relics.
+- No hair-forest tile directly touches water; 34 dark shoreline tiles retain the hair silhouette and provide unloading access.
+- Base water uses dockable terrain ID 1, hair uses forest terrain ID 19, and dark facial detail uses safe black-walkable terrain ID 129.
 - Elevation, terrain connections, random terrain, triggers, XS, includes, attribute changes, capturable buildings, scripted income, and hazardous terrain IDs 45 and 47 are absent.
 
 ### Tree-Sitter RMS Parser
@@ -66,9 +68,11 @@ Result: pass.
 - `bash -n tools/package-submission.sh`: pass
 - `xmllint --noout submission/layout-reference.svg`: pass
 - Rendered reference: 1600 x 900 PNG, visually inspected
-- RMS size: 34,627 lines, 536,744 bytes
+- RMS size: 39,952 lines, 618,038 bytes
 - Packager gate: correctly rejects a release while the four authentic in-game screenshots are missing
 
 ## Runtime Status
 
-Runtime validation has not yet been performed on `v0.3.0`. Treat it as a diagnostic candidate, not a final competition release. The first test should use 1v1, Tiny, Standard resources, an active AI opponent, and All Visible reveal. Confirm generation, three-island separation, both Transport Ships, central resources, stability, and the upright built-in minimap portrait before advancing the candidate.
+The live `v0.3.0` test confirmed that the exact raster generates and that the upright face is recognizable, but it also exposed three defects: player origins resolved onto the portrait, the side islands were undersized and therefore lacked their intended economy, and tree objects placed on black terrain did not create usable central wood. `v0.3.1` addresses those findings by generating assigned player lands first, expanding each home island from 421 to 805 tiles, and replacing the failed central tree objects with 493 tiles of forest terrain inside the hair silhouette.
+
+Runtime validation has not yet been performed on `v0.3.1`. Treat it as a diagnostic candidate, not a final competition release. Test 1v1, Tiny, Standard resources, an active AI opponent, and All Visible reveal. Confirm both players now start on their side islands with the complete economy, the forest hair is harvestable, all three landmasses remain separate, and the map stays stable before advancing the candidate.
