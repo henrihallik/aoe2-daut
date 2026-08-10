@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, "..");
-const rmsPath = resolve(root, "Daut.rms");
+const rmsPath = resolve(root, "The Lord.rms");
 const gridPath = resolve(here, "portrait-grid.txt");
 const svgPath = resolve(root, "submission/layout-reference.svg");
 const checkOnly = process.argv.includes("--check");
@@ -168,7 +168,7 @@ const centralObjects = platforms.map(centralResourceObject).join("\n\n");
 
 const rms = `/* Compatibility: Age of Empires II: Definitive Edition */
 /*
-    Daut v0.3.2
+    The Lord v0.3.2
     The Garrison 2026 map competition runtime-test candidate.
 
     Geometry method:
@@ -588,10 +588,10 @@ function svgForMap() {
 
   return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title description">
-  <title id="title">Daut v0.3.2 upright image-grid map reference</title>
+  <title id="title">The Lord v0.3.2 upright image-grid map reference</title>
   <desc id="description">An upright terrain portrait of smiling DauT between two isolated player islands, with central contested resources.</desc>
   <rect width="1600" height="900" fill="#edf0ef"/>
-  <text x="60" y="58" font-family="Arial, sans-serif" font-size="30" font-weight="700" fill="#202725">Daut v0.3.2 | upright central treasure portrait</text>
+  <text x="60" y="58" font-family="Arial, sans-serif" font-size="30" font-weight="700" fill="#202725">The Lord v0.3.2 | upright central treasure portrait</text>
   <text x="1540" y="58" text-anchor="end" font-family="Arial, sans-serif" font-size="16" fill="#59635f">DESIGN REFERENCE | NOT AN IN-GAME SCREENSHOT</text>
   <polygon points="${mapPoint(100, 0).x},${mapPoint(100, 0).y} ${mapPoint(100, 100).x},${mapPoint(100, 100).y} ${mapPoint(0, 100).x},${mapPoint(0, 100).y} ${mapPoint(0, 0).x},${mapPoint(0, 0).y}" fill="#305db6" stroke="#173f58" stroke-width="5"/>
   <g shape-rendering="crispEdges">
@@ -633,11 +633,11 @@ function svgForMap() {
 const svg = svgForMap();
 
 if (checkOnly) {
-  assert.equal(readFileSync(rmsPath, "utf8"), rms, "Daut.rms is not the generated image-grid artifact");
+  assert.equal(readFileSync(rmsPath, "utf8"), rms, "The Lord.rms is not the generated image-grid artifact");
   assert.equal(readFileSync(svgPath, "utf8"), svg, "layout-reference.svg is not the generated image-grid artifact");
   console.log(`Generated image-grid artifacts are current: ${pixelTiles.length} exact terrain tiles`);
 } else {
   writeFileSync(rmsPath, rms);
   writeFileSync(svgPath, svg);
-  console.log(`Generated Daut.rms and layout-reference.svg from ${pixelTiles.length} exact terrain tiles`);
+  console.log(`Generated The Lord.rms and layout-reference.svg from ${pixelTiles.length} exact terrain tiles`);
 }

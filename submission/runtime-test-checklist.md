@@ -4,7 +4,7 @@ Static validators cannot reproduce the Definitive Edition map generator. Complet
 
 ## First Runtime Pass
 
-- [ ] Install `Daut.rms` in `resources\_common\random-map-scripts`.
+- [ ] Install `The Lord.rms` in `resources\_common\random-map-scripts`.
 - [ ] Start a 1v1 skirmish on Tiny with Standard resources, an active AI opponent, and All Visible reveal.
 - [ ] Confirm the map generates without delay, warning, or crash.
 - [ ] Confirm both players spawn on opposite corner islands with a Town Center, 9 villagers, 2 houses, 1 scout, and 1 Transport Ship.

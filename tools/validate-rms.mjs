@@ -9,14 +9,14 @@ import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, "..");
-const rmsPath = process.argv[2] ? resolve(process.cwd(), process.argv[2]) : resolve(root, "Daut.rms");
+const rmsPath = process.argv[2] ? resolve(process.cwd(), process.argv[2]) : resolve(root, "The Lord.rms");
 const generatorPath = resolve(here, "generate-portrait.mjs");
 const gridPath = resolve(here, "portrait-grid.txt");
 const source = readFileSync(rmsPath, "utf8");
 const gridSource = readFileSync(gridPath, "utf8");
 const grid = gridSource.trimEnd().split("\n");
 
-if (rmsPath === resolve(root, "Daut.rms")) {
+if (rmsPath === resolve(root, "The Lord.rms")) {
   const generated = spawnSync(process.execPath, [generatorPath, "--check"], {
     cwd: root,
     encoding: "utf8",
@@ -534,7 +534,7 @@ const transports = perPlayer.filter((block) => block.name === "START_TRANSPORT")
 assert.equal(transports.length, 1, "each player requires one starting transport block");
 assert.equal(valueFor("terrain_to_place_on", transports[0].body), "WATER_RING");
 
-console.log(`Daut validation passed: ${rmsPath}`);
+console.log(`The Lord validation passed: ${rmsPath}`);
 console.log("  geometry: 5,591 exact image-to-rms-style terrain tiles on a 101 x 101 grid");
 console.log("  orientation: upright built-in minimap axes, face u=-32..32 and v=-70..74");
 console.log("  topology: one 3,981-tile portrait island and two isolated 805-tile home islands");

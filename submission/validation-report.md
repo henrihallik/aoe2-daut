@@ -8,12 +8,12 @@ This report covers the `v0.3.2` image-grid runtime-test candidate. Static checks
 
 | Artifact | SHA-256 |
 | --- | --- |
-| `Daut.rms` | `f5a1b8b901736fba7e76cb3dc2bc078f25b69586d97c3e0053cbb922b5689d90` |
+| `The Lord.rms` | `42089bd1fabf3c839f39ed7a002325e3396763a9ae5471faaa391f493a365186` |
 | `tools/portrait-grid.txt` | `9cd13c8f967e05c1588e5c6792c12e75a292e5c13bcd35156d0bd49930d6d274` |
-| `tools/generate-portrait.mjs` | `a0871e36bd4f9702b336ccba44a77ed712fc2ce00c34e8a592c5ddc10576e6d4` |
-| `tools/validate-rms.mjs` | `08c47377fc3bb50fdac2138befbab2617b844dfaa034c6c34453e016b2456fc1` |
-| `submission/layout-reference.svg` | `0d2dce3e44affffb5ea3d28a154f493dce4bf3ec491616a4e9b8ec73f9428fa3` |
-| `submission/layout-reference.png` | `7609051ecc8ca9234c3c5fd2fbbd4992abe958d54c8d2f4b4b8fe1b5a0b87e78` |
+| `tools/generate-portrait.mjs` | `72d602ca6aef0a97990d02da2a161a695d7411464d20d517d0e684430626da70` |
+| `tools/validate-rms.mjs` | `4108b06ec74f34ba6ea9c328f9ddb4d0e4c7504147beb35c8f202cbf65187c46` |
+| `submission/layout-reference.svg` | `b38a7e91749c7839e74438629bf5a5fda04ce5c55d014625d09afb0c75274127` |
+| `submission/layout-reference.png` | `dd9b12144d562522288d10b91150de4e73bc4767b590cdf043f5c78b956645db` |
 
 ## Passed Checks
 
@@ -27,7 +27,7 @@ node tools/generate-portrait.mjs --check
 
 Result: pass.
 
-- `Daut.rms` and `submission/layout-reference.svg` exactly match the reviewed terrain grid and generator.
+- `The Lord.rms` and `submission/layout-reference.svg` exactly match the reviewed terrain grid and generator.
 - The source grid contains exactly 101 rows and 101 columns.
 - Exactly 5,591 non-water pixels become fixed zero-size lands using the `image-to-rms` per-tile principle.
 - The RMS contains 5,608 authored lands: 2 assigned starts, 5,591 image tiles, and 15 deterministic central platforms.
@@ -69,7 +69,7 @@ Result: pass.
 - `bash -n tools/package-submission.sh`: pass
 - `xmllint --noout submission/layout-reference.svg`: pass
 - Rendered reference: 1600 x 900 PNG, visually inspected
-- RMS size: 39,951 lines, 618,162 bytes
+- RMS size: 39,951 lines, 618,166 bytes
 - Packager gate: correctly rejects a release while the four authentic in-game screenshots are missing
 
 ## Runtime Status
