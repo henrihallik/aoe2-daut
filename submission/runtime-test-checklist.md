@@ -11,7 +11,7 @@ Static validators cannot reproduce the Definitive Edition map generator. Complet
 - [ ] Confirm the left home, central portrait, and right home are three separate landmasses.
 - [ ] Verify land units cannot walk between any two landmasses.
 - [ ] Load villagers into both transports and land them successfully on the central portrait.
-- [ ] Build a dock on both home islands and circulate ships around the portrait.
+- [ ] Build a dock on the straight inset cove of both home islands and circulate ships around the portrait.
 - [ ] Confirm the map remains stable for at least 15 minutes while both players move, gather, transport, and build.
 
 ## Built-In Minimap Pass
@@ -25,7 +25,8 @@ Static validators cannot reproduce the Definitive Edition map generator. Complet
 
 ## Resource Pass
 
-- [ ] Confirm every player receives 8 sheep, 2 boar, 4 deer, 6 berries, 15 gold, 9 stone, both wood groups, and both fish groups.
+- [ ] Confirm every player receives 8 sheep, 2 boar, 4 deer, 6 berries, 15 gold, 9 stone, both wood groups, 4 shore fish, and 6 deep fish.
+- [ ] Confirm each side's ten fish are spread across five distinct fixed parcels rather than clustered into one shoal.
 - [ ] Confirm the central island contains four 7-tile gold piles and four 5-tile stone piles.
 - [ ] Confirm the green interior of the hair is dense, contiguous, harvestable forest while its dark shoreline outline remains visible.
 - [ ] Confirm sparse, mirrored trees appear inside the lower black beard and are harvestable without obscuring the beard shape.
@@ -39,7 +40,7 @@ Static validators cannot reproduce the Definitive Edition map generator. Complet
 - [ ] Confirm every starting unit, home resource, central resource, fish group, and relic appears in every seed.
 - [ ] Confirm neither Town Center has a blocked exit or trapped villagers.
 - [ ] Confirm both Transport Ships spawn in navigable water close to their owner.
-- [ ] Confirm both coastlines permit docks and transport unloading.
+- [ ] Confirm both seven-tile beach banks permit docks and both inset coves remain navigable terrain-1 water.
 - [ ] Confirm the sea remains fully connected in every seed.
 - [ ] Play at least one complete test game from each side.
 

@@ -82,6 +82,196 @@ const platforms = [
   { id: "RELIC_RIGHT_OUTER_ID", value: 245, type: "relic", u: 26, v: -46, terrain: "BLACK_DETAIL", tiles: 0, base: 1 },
 ].map((platform) => ({ ...platform, ...screenPoint(platform.u, platform.v) }));
 
+const dockBanks = [
+  {
+    id: "LEFT_DOCK_BANK_ID",
+    value: 301,
+    terrain: "HOME_BEACH",
+    zone: "DOCK_BANK_ZONE",
+    x: 22,
+    y: 26,
+    xMin: 20,
+    xMax: 23,
+    yMin: 23,
+    yMax: 29,
+  },
+  {
+    id: "RIGHT_DOCK_BANK_ID",
+    value: 302,
+    terrain: "HOME_BEACH",
+    zone: "DOCK_BANK_ZONE",
+    x: 78,
+    y: 74,
+    xMin: 77,
+    xMax: 80,
+    yMin: 71,
+    yMax: 77,
+  },
+];
+
+const fishSlots = [
+  {
+    id: "LEFT_SHORE_COVE_ID",
+    value: 311,
+    fish: "SHORE_FISH",
+    x: 27,
+    y: 26,
+    xMin: 24,
+    xMax: 30,
+    yMin: 23,
+    yMax: 29,
+    carvesHome: true,
+  },
+  {
+    id: "RIGHT_SHORE_COVE_ID",
+    value: 312,
+    fish: "SHORE_FISH",
+    x: 73,
+    y: 74,
+    xMin: 70,
+    xMax: 76,
+    yMin: 71,
+    yMax: 77,
+    carvesHome: true,
+  },
+  {
+    id: "LEFT_SHORE_OUTER_ID",
+    value: 313,
+    fish: "SHORE_FISH",
+    x: 19,
+    y: 33,
+    xMin: 17,
+    xMax: 21,
+    yMin: 31,
+    yMax: 35,
+  },
+  {
+    id: "RIGHT_SHORE_OUTER_ID",
+    value: 314,
+    fish: "SHORE_FISH",
+    x: 81,
+    y: 67,
+    xMin: 79,
+    xMax: 83,
+    yMin: 65,
+    yMax: 69,
+  },
+  {
+    id: "LEFT_DEEP_A_ID",
+    value: 321,
+    fish: "HARBOR_FISH",
+    x: 35,
+    y: 24,
+    xMin: 32,
+    xMax: 38,
+    yMin: 21,
+    yMax: 27,
+  },
+  {
+    id: "RIGHT_DEEP_A_ID",
+    value: 324,
+    fish: "HARBOR_FISH",
+    x: 65,
+    y: 76,
+    xMin: 62,
+    xMax: 68,
+    yMin: 73,
+    yMax: 79,
+  },
+  {
+    id: "LEFT_DEEP_B_ID",
+    value: 322,
+    fish: "HARBOR_FISH",
+    x: 26,
+    y: 35,
+    xMin: 23,
+    xMax: 29,
+    yMin: 32,
+    yMax: 38,
+  },
+  {
+    id: "RIGHT_DEEP_B_ID",
+    value: 325,
+    fish: "HARBOR_FISH",
+    x: 74,
+    y: 65,
+    xMin: 71,
+    xMax: 77,
+    yMin: 62,
+    yMax: 68,
+  },
+  {
+    id: "LEFT_DEEP_C_ID",
+    value: 323,
+    fish: "HARBOR_FISH",
+    x: 33,
+    y: 30,
+    xMin: 31,
+    xMax: 35,
+    yMin: 28,
+    yMax: 32,
+  },
+  {
+    id: "RIGHT_DEEP_C_ID",
+    value: 326,
+    fish: "HARBOR_FISH",
+    x: 67,
+    y: 70,
+    xMin: 65,
+    xMax: 69,
+    yMin: 68,
+    yMax: 72,
+  },
+].map((slot) => ({ ...slot, terrain: "WATER_RING", zone: "WATER_RESOURCE_ZONE" }));
+
+function mirroredRectangle(rectangle) {
+  return {
+    x: 100 - rectangle.x,
+    y: 100 - rectangle.y,
+    xMin: 100 - rectangle.xMax,
+    xMax: 100 - rectangle.xMin,
+    yMin: 100 - rectangle.yMax,
+    yMax: 100 - rectangle.yMin,
+  };
+}
+
+function rectangleGeometry(rectangle) {
+  const { x, y, xMin, xMax, yMin, yMax } = rectangle;
+  return { x, y, xMin, xMax, yMin, yMax };
+}
+
+assert.deepEqual(rectangleGeometry(dockBanks[1]), mirroredRectangle(dockBanks[0]));
+for (let index = 0; index < fishSlots.length; index += 2) {
+  assert.deepEqual(
+    rectangleGeometry(fishSlots[index + 1]),
+    mirroredRectangle(fishSlots[index]),
+    `${fishSlots[index].id} lacks an exact screen-space mirror`,
+  );
+}
+
+for (const rectangle of [...dockBanks, ...fishSlots]) {
+  for (let y = rectangle.yMin; y <= rectangle.yMax; y += 1) {
+    for (let x = rectangle.xMin; x <= rectangle.xMax; x += 1) {
+      assert.ok(
+        !"BHKDMLW".includes(grid[y][x]),
+        `${rectangle.id} overlaps portrait tile ${x},${y}`,
+      );
+      if (!rectangle.carvesHome && rectangle.terrain === "WATER_RING") {
+        assert.equal(grid[y][x], ".", `${rectangle.id} must remain entirely in open water`);
+      }
+    }
+  }
+}
+for (const cove of fishSlots.filter(({ carvesHome }) => carvesHome)) {
+  let carvedTiles = 0;
+  for (let y = cove.yMin; y <= cove.yMax; y += 1) {
+    for (let x = cove.xMin; x <= cove.xMax; x += 1) {
+      if (grid[y][x] !== ".") carvedTiles += 1;
+    }
+  }
+  assert.ok(carvedTiles > 0, `${cove.id} must cut an inset into its home island`);
+}
+
 function pixelLand(tile) {
   return `create_land {
     terrain_type ${palette[tile.symbol].alias}
@@ -110,6 +300,40 @@ function homeLand(zone, x, y, playerOneOnLand) {
     else
         assign_to_player ${playerOneOnLand ? 2 : 1}
     endif
+}`;
+}
+
+function rectangleLand(rectangle) {
+  return `create_land {
+    terrain_type ${rectangle.terrain}
+    land_percent 100
+    base_size 1
+    land_position ${rectangle.x} ${rectangle.y}
+    left_border ${rectangle.xMin}
+    right_border ${100 - rectangle.xMax}
+    top_border ${rectangle.yMin}
+    bottom_border ${100 - rectangle.yMax}
+    border_fuzziness 100
+    clumping_factor 100
+    other_zone_avoidance_distance 0
+    zone ${rectangle.zone}
+    land_id ${rectangle.id}
+}`;
+}
+
+function fixedFishObject(slot) {
+  return `create_object ${slot.fish} {
+    number_of_objects 1
+    number_of_groups 2
+    group_placement_radius 1
+    set_loose_grouping
+    set_gaia_object_only
+    place_on_specific_land_id ${slot.id}
+    avoid_other_land_zones 0
+    find_closest
+    force_placement
+    terrain_to_place_on WATER_RING
+    temp_min_distance_group_placement 4
 }`;
 }
 
@@ -162,13 +386,19 @@ const terrainConstants = Object.values(palette)
   .map(({ alias, id }) => `#const ${alias} ${id}`)
   .join("\n");
 const platformConstants = platforms.map(({ id, value }) => `#const ${id} ${value}`).join("\n");
+const dockAndFishConstants = [...dockBanks, ...fishSlots]
+  .map(({ id, value }) => `#const ${id} ${value}`)
+  .join("\n");
 const pixelLands = pixelTiles.map(pixelLand).join("\n\n");
+const dockBankLands = dockBanks.map(rectangleLand).join("\n\n");
+const fishSlotLands = fishSlots.map(rectangleLand).join("\n\n");
 const platformLands = platforms.map(platformLand).join("\n\n");
+const fixedFishObjects = fishSlots.map(fixedFishObject).join("\n\n");
 const centralObjects = platforms.map(centralResourceObject).join("\n\n");
 
 const rms = `/* Compatibility: Age of Empires II: Definitive Edition */
 /*
-    The Lord v0.3.2
+    The Lord v0.3.3
     The Garrison 2026 map competition runtime-test candidate.
 
     Geometry method:
@@ -185,6 +415,8 @@ const rms = `/* Compatibility: Age of Empires II: Definitive Edition */
     Competitive layout:
       - isolated 9-villager home islands at the left and right map vertices
       - one starting Transport Ship per player
+      - a straight seven-tile beach bank and inset dock cove on each home
+      - four shore fish and six deep fish in five fixed parcels per side
       - an upright central DauT portrait island reached only by water
       - 493 harvestable forest tiles form the interior of the hair while a
         dark shoreline outline preserves the portrait silhouette
@@ -212,6 +444,11 @@ ${terrainConstants}
 #const LEFT_HOME_ZONE 11
 #const RIGHT_HOME_ZONE 12
 #const CENTRAL_RESOURCE_ZONE 20
+#const DOCK_BANK_ZONE 30
+#const WATER_RESOURCE_ZONE 31
+
+/* Straight dock banks and fixed mirrored fish parcels. */
+${dockAndFishConstants}
 
 /* Central resource and relic lands. */
 ${platformConstants}
@@ -249,6 +486,12 @@ ${homeLand("RIGHT_HOME_ZONE", 87, 87, false)}
 
 /* Exact per-tile image geometry generated from portrait-grid.txt. */
 ${pixelLands}
+
+/* Late beach banks and water coves guarantee a straight dock frontage. */
+${dockBankLands}
+
+/* Reserved water parcels make all twenty fish deterministic. */
+${fishSlotLands}
 
 /* Fixed central platforms make every contested resource deterministic. */
 ${platformLands}
@@ -521,35 +764,8 @@ create_object START_TREE {
     temp_min_distance_group_placement 1
 }
 
-create_object SHORE_FISH {
-    number_of_objects 4
-    number_of_groups 1
-    group_placement_radius 4
-    set_loose_grouping
-    set_gaia_object_only
-    set_place_for_every_player
-    min_distance_to_players 12
-    max_distance_to_players 22
-    min_distance_to_map_edge 2
-    terrain_to_place_on WATER_RING
-    temp_min_distance_group_placement 4
-    force_placement
-}
-
-create_object HARBOR_FISH {
-    number_of_objects 3
-    number_of_groups 2
-    group_placement_radius 6
-    set_loose_grouping
-    set_gaia_object_only
-    set_place_for_every_player
-    min_distance_to_players 16
-    max_distance_to_players 32
-    min_distance_to_map_edge 2
-    terrain_to_place_on WATER_RING
-    temp_min_distance_group_placement 7
-    force_placement
-}
+/* Fixed mirrored fish parcels: four shore fish and six deep fish per side. */
+${fixedFishObjects}
 
 /* Deterministic neutral treasure on the central portrait island. */
 ${centralObjects}
@@ -570,6 +786,22 @@ function svgForMap() {
       return `<polygon points="${point.x},${point.y - scaleY} ${point.x + scaleX},${point.y} ${point.x},${point.y + scaleY} ${point.x - scaleX},${point.y}" fill="${palette[tile.symbol].color}"/>`;
     })
     .join("\n    ");
+  const rectanglePolygons = (rectangles, color) =>
+    rectangles
+      .flatMap((rectangle) => {
+        const tiles = [];
+        for (let y = rectangle.yMin; y <= rectangle.yMax; y += 1) {
+          for (let x = rectangle.xMin; x <= rectangle.xMax; x += 1) tiles.push({ x, y });
+        }
+        return tiles;
+      })
+      .map(({ x, y }) => {
+        const point = mapPoint(x, y);
+        return `<polygon points="${point.x},${point.y - scaleY} ${point.x + scaleX},${point.y} ${point.x},${point.y + scaleY} ${point.x - scaleX},${point.y}" fill="${color}"/>`;
+      })
+      .join("\n    ");
+  const dockBankPolygons = rectanglePolygons(dockBanks, palette.A.color);
+  const fishSlotPolygons = rectanglePolygons(fishSlots, "#305db6");
   const markerColors = {
     gold: "#f1c232",
     stone: "#8d949a",
@@ -588,14 +820,16 @@ function svgForMap() {
 
   return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title description">
-  <title id="title">The Lord v0.3.2 upright image-grid map reference</title>
+  <title id="title">The Lord v0.3.3 upright image-grid map reference</title>
   <desc id="description">An upright terrain portrait of smiling DauT between two isolated player islands, with central contested resources.</desc>
   <rect width="1600" height="900" fill="#edf0ef"/>
-  <text x="60" y="58" font-family="Arial, sans-serif" font-size="30" font-weight="700" fill="#202725">The Lord v0.3.2 | upright central treasure portrait</text>
+  <text x="60" y="58" font-family="Arial, sans-serif" font-size="30" font-weight="700" fill="#202725">The Lord v0.3.3 | upright central treasure portrait</text>
   <text x="1540" y="58" text-anchor="end" font-family="Arial, sans-serif" font-size="16" fill="#59635f">DESIGN REFERENCE | NOT AN IN-GAME SCREENSHOT</text>
   <polygon points="${mapPoint(100, 0).x},${mapPoint(100, 0).y} ${mapPoint(100, 100).x},${mapPoint(100, 100).y} ${mapPoint(0, 100).x},${mapPoint(0, 100).y} ${mapPoint(0, 0).x},${mapPoint(0, 0).y}" fill="#305db6" stroke="#173f58" stroke-width="5"/>
   <g shape-rendering="crispEdges">
     ${tilePolygons}
+    ${dockBankPolygons}
+    ${fishSlotPolygons}
   </g>
   <g>
     ${markers}
@@ -615,8 +849,8 @@ function svgForMap() {
     <line x1="1045" y1="465" x2="1500" y2="465" stroke="#d1d6d3" stroke-width="2"/>
     <text x="1045" y="513" font-size="21" font-weight="700">Competitive structure</text>
     <text x="1045" y="551" font-size="18">Two isolated, mirrored home islands</text>
-    <text x="1045" y="585" font-size="18">One starting Transport Ship per player</text>
-    <text x="1045" y="619" font-size="18">Forest hair/beard plus gold, stone, hunt, relics</text>
+    <text x="1045" y="585" font-size="18">Straight dock cove and 10 fixed fish per side</text>
+    <text x="1045" y="619" font-size="18">One starting Transport Ship per player</text>
     <text x="1045" y="653" font-size="18">Water control decides access to the treasure</text>
     <line x1="1045" y1="692" x2="1500" y2="692" stroke="#d1d6d3" stroke-width="2"/>
     <circle cx="1054" cy="733" r="7" fill="#f1c232"/><text x="1072" y="739" font-size="16">gold</text>

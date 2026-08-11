@@ -195,6 +195,20 @@ const expectedConstants = new Map([
   ["LEFT_HOME_ZONE", 11],
   ["RIGHT_HOME_ZONE", 12],
   ["CENTRAL_RESOURCE_ZONE", 20],
+  ["DOCK_BANK_ZONE", 30],
+  ["WATER_RESOURCE_ZONE", 31],
+  ["LEFT_DOCK_BANK_ID", 301],
+  ["RIGHT_DOCK_BANK_ID", 302],
+  ["LEFT_SHORE_COVE_ID", 311],
+  ["RIGHT_SHORE_COVE_ID", 312],
+  ["LEFT_SHORE_OUTER_ID", 313],
+  ["RIGHT_SHORE_OUTER_ID", 314],
+  ["LEFT_DEEP_A_ID", 321],
+  ["LEFT_DEEP_B_ID", 322],
+  ["LEFT_DEEP_C_ID", 323],
+  ["RIGHT_DEEP_A_ID", 324],
+  ["RIGHT_DEEP_B_ID", 325],
+  ["RIGHT_DEEP_C_ID", 326],
   ["GOLD_UPPER_LEFT_ID", 201],
   ["GOLD_UPPER_RIGHT_ID", 202],
   ["GOLD_LOWER_LEFT_ID", 203],
@@ -400,7 +414,11 @@ for (let y = 0; y <= 100; y += 1) {
 assert.equal(waterFacingHairOutline, 34, "the dark water-facing hair outline drifted");
 
 const lands = blocksFor("create_land", code, false);
-assert.equal(lands.length, 5608, "image tiles, homes, or central platforms are missing");
+assert.equal(
+  lands.length,
+  5620,
+  "image tiles, homes, dock banks, fish parcels, or central platforms are missing",
+);
 const pixelLands = lands.filter(
   (land) => !valueFor("land_id", land.body) && !/\bassign_to_player\b/.test(land.body),
 );
@@ -459,6 +477,56 @@ for (const land of assignedLands) {
   );
 }
 
+const fixedRectangleExpectations = new Map([
+  ["LEFT_DOCK_BANK_ID", { terrain: "HOME_BEACH", zone: "DOCK_BANK_ZONE", position: [22, 26], borders: [20, 77, 23, 71] }],
+  ["RIGHT_DOCK_BANK_ID", { terrain: "HOME_BEACH", zone: "DOCK_BANK_ZONE", position: [78, 74], borders: [77, 20, 71, 23] }],
+  ["LEFT_SHORE_COVE_ID", { terrain: "WATER_RING", zone: "WATER_RESOURCE_ZONE", position: [27, 26], borders: [24, 70, 23, 71] }],
+  ["RIGHT_SHORE_COVE_ID", { terrain: "WATER_RING", zone: "WATER_RESOURCE_ZONE", position: [73, 74], borders: [70, 24, 71, 23] }],
+  ["LEFT_SHORE_OUTER_ID", { terrain: "WATER_RING", zone: "WATER_RESOURCE_ZONE", position: [19, 33], borders: [17, 79, 31, 65] }],
+  ["RIGHT_SHORE_OUTER_ID", { terrain: "WATER_RING", zone: "WATER_RESOURCE_ZONE", position: [81, 67], borders: [79, 17, 65, 31] }],
+  ["LEFT_DEEP_A_ID", { terrain: "WATER_RING", zone: "WATER_RESOURCE_ZONE", position: [35, 24], borders: [32, 62, 21, 73] }],
+  ["RIGHT_DEEP_A_ID", { terrain: "WATER_RING", zone: "WATER_RESOURCE_ZONE", position: [65, 76], borders: [62, 32, 73, 21] }],
+  ["LEFT_DEEP_B_ID", { terrain: "WATER_RING", zone: "WATER_RESOURCE_ZONE", position: [26, 35], borders: [23, 71, 32, 62] }],
+  ["RIGHT_DEEP_B_ID", { terrain: "WATER_RING", zone: "WATER_RESOURCE_ZONE", position: [74, 65], borders: [71, 23, 62, 32] }],
+  ["LEFT_DEEP_C_ID", { terrain: "WATER_RING", zone: "WATER_RESOURCE_ZONE", position: [33, 30], borders: [31, 65, 28, 68] }],
+  ["RIGHT_DEEP_C_ID", { terrain: "WATER_RING", zone: "WATER_RESOURCE_ZONE", position: [67, 70], borders: [65, 31, 68, 28] }],
+]);
+
+for (const [id, expected] of fixedRectangleExpectations) {
+  const matches = lands.filter((land) => valueFor("land_id", land.body) === id);
+  assert.equal(matches.length, 1, `${id} must identify exactly one rectangle`);
+  const land = matches[0];
+  assert.equal(valueFor("terrain_type", land.body), expected.terrain, `${id} terrain drifted`);
+  assert.deepEqual(pairFor("land_position", land.body), expected.position, `${id} moved`);
+  assert.deepEqual(
+    ["left_border", "right_border", "top_border", "bottom_border"].map((name) =>
+      Number(valueFor(name, land.body)),
+    ),
+    expected.borders,
+    `${id} bounds drifted`,
+  );
+  assert.equal(valueFor("land_percent", land.body), "100", `${id} must fill its rectangle`);
+  assert.equal(valueFor("base_size", land.body), "1", `${id} needs a one-tile origin`);
+  assert.equal(valueFor("border_fuzziness", land.body), "100");
+  assert.equal(valueFor("clumping_factor", land.body), "100");
+  assert.equal(valueFor("other_zone_avoidance_distance", land.body), "0");
+  assert.equal(valueFor("zone", land.body), expected.zone, `${id} zone drifted`);
+}
+
+assert.deepEqual(
+  lands.slice(5593, 5605).map((land) => valueFor("land_id", land.body)),
+  [...fixedRectangleExpectations.keys()],
+  "dock banks must be painted after the image, followed by water coves and fish parcels",
+);
+const leftBank = fixedRectangleExpectations.get("LEFT_DOCK_BANK_ID");
+const leftCove = fixedRectangleExpectations.get("LEFT_SHORE_COVE_ID");
+const rightBank = fixedRectangleExpectations.get("RIGHT_DOCK_BANK_ID");
+const rightCove = fixedRectangleExpectations.get("RIGHT_SHORE_COVE_ID");
+assert.equal(100 - leftBank.borders[1] + 1, leftCove.borders[0]);
+assert.deepEqual(leftBank.borders.slice(2), leftCove.borders.slice(2));
+assert.equal(100 - rightCove.borders[1] + 1, rightBank.borders[0]);
+assert.deepEqual(rightBank.borders.slice(2), rightCove.borders.slice(2));
+
 const screenPoint = (u, v) => [(100 + u - v) / 2, (100 + u + v) / 2];
 const platformExpectations = new Map([
   ["GOLD_UPPER_LEFT_ID", { type: "GOLD", position: screenPoint(-22, -18), terrain: "FACE_LIGHT", tiles: "49", base: "3", count: 7 }],
@@ -498,6 +566,52 @@ for (const [id, expected] of platformExpectations) {
   assert.match(objectMatches[0].body, /\bforce_placement\b/, `${id} resource must be mandatory`);
 }
 
+const fixedFishExpectations = new Map([
+  ["LEFT_SHORE_COVE_ID", "SHORE_FISH"],
+  ["RIGHT_SHORE_COVE_ID", "SHORE_FISH"],
+  ["LEFT_SHORE_OUTER_ID", "SHORE_FISH"],
+  ["RIGHT_SHORE_OUTER_ID", "SHORE_FISH"],
+  ["LEFT_DEEP_A_ID", "HARBOR_FISH"],
+  ["RIGHT_DEEP_A_ID", "HARBOR_FISH"],
+  ["LEFT_DEEP_B_ID", "HARBOR_FISH"],
+  ["RIGHT_DEEP_B_ID", "HARBOR_FISH"],
+  ["LEFT_DEEP_C_ID", "HARBOR_FISH"],
+  ["RIGHT_DEEP_C_ID", "HARBOR_FISH"],
+]);
+const neutralFish = neutral.filter((object) =>
+  ["SHORE_FISH", "HARBOR_FISH"].includes(object.name),
+);
+assert.equal(neutralFish.length, fixedFishExpectations.size, "every fish parcel needs one block");
+assert.equal(totalFor("SHORE_FISH", neutralFish), 8, "four shore parcels need two fish each");
+assert.equal(totalFor("HARBOR_FISH", neutralFish), 12, "six deep parcels need two fish each");
+
+for (const [id, fishType] of fixedFishExpectations) {
+  const matches = neutralFish.filter(
+    (object) => valueFor("place_on_specific_land_id", object.body) === id,
+  );
+  assert.equal(matches.length, 1, `${id} requires exactly one fish block`);
+  const fish = matches[0];
+  assert.equal(fish.name, fishType, `${id} fish type drifted`);
+  assert.equal(valueFor("number_of_objects", fish.body), "1");
+  assert.equal(valueFor("number_of_groups", fish.body), "2");
+  assert.equal(valueFor("group_placement_radius", fish.body), "1");
+  assert.equal(valueFor("avoid_other_land_zones", fish.body), "0");
+  assert.equal(valueFor("terrain_to_place_on", fish.body), "WATER_RING");
+  assert.equal(valueFor("temp_min_distance_group_placement", fish.body), "4");
+  assert.match(fish.body, /\bset_gaia_object_only\b/);
+  assert.match(fish.body, /\bfind_closest\b/);
+  assert.match(fish.body, /\bforce_placement\b/);
+  assert.ok(!/\bset_place_for_every_player\b/.test(fish.body));
+}
+
+for (const side of ["LEFT", "RIGHT"]) {
+  const sideFish = neutralFish.filter((fish) =>
+    valueFor("place_on_specific_land_id", fish.body).startsWith(`${side}_`),
+  );
+  assert.equal(totalFor("SHORE_FISH", sideFish), 4, `${side} side needs four shore fish`);
+  assert.equal(totalFor("HARBOR_FISH", sideFish), 6, `${side} side needs six deep fish`);
+}
+
 for (const [name, expected] of [
   ["TOWN_CENTER", 1],
   ["VILLAGER", 9],
@@ -511,8 +625,8 @@ for (const [name, expected] of [
   ["GOLD", 15],
   ["STONE", 9],
   ["START_TREE", 79],
-  ["SHORE_FISH", 4],
-  ["HARBOR_FISH", 6],
+  ["SHORE_FISH", 0],
+  ["HARBOR_FISH", 0],
 ]) {
   assert.equal(totalFor(name, perPlayer), expected, `${name} per-player total must be ${expected}`);
 }
@@ -525,7 +639,11 @@ assert.equal(totalFor("STONE", neutral), 20, "central portrait must contain 20 n
 assert.equal(totalFor("START_TREE", neutral), 0, "portrait wood must come from forest terrain, not failed tree objects");
 assert.equal(totalFor("START_HUNTABLE", neutral), 12, "central portrait must contain 12 neutral deer");
 assert.equal(totalFor("RELIC", neutral), 5, "central portrait must contain five relics");
-assert.equal(neutral.length, platformExpectations.size, "only deterministic central treasure may be neutral");
+assert.equal(
+  neutral.length,
+  platformExpectations.size + fixedFishExpectations.size,
+  "only deterministic central treasure and fixed fish may be neutral",
+);
 
 const villagers = perPlayer.filter((block) => block.name === "VILLAGER");
 assert.equal(villagers.length, 1, "villagers must use one compact start block");
@@ -539,6 +657,7 @@ console.log("  geometry: 5,591 exact image-to-rms-style terrain tiles on a 101 x
 console.log("  orientation: upright built-in minimap axes, face u=-32..32 and v=-70..74");
 console.log("  topology: one 3,981-tile portrait island and two isolated 805-tile home islands");
 console.log("  start: ID-free assigned lands first, mirrored 9-villager islands, one Transport Ship each");
-console.log("  home economy: 15 gold, 9 stone, standard food, 79 trees, and fish per player");
+console.log("  home economy: 15 gold, 9 stone, standard food, 79 trees, and 10 fixed fish per side");
+console.log("  dock access: mirrored 7-tile straight beach banks with inset terrain-1 coves");
 console.log("  central treasure: 493 hair + 21 beard forest tiles, 28 gold, 20 stone, 12 deer, 5 relics");
 console.log("  elevation, terrain connections, and prohibited gameplay modifications: absent");
