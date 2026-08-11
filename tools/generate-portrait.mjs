@@ -222,6 +222,160 @@ const fishSlots = [
     yMin: 68,
     yMax: 72,
   },
+  {
+    id: "UPPER_OUTER_LEFT_DEEP_ID",
+    value: 331,
+    fish: "HARBOR_FISH",
+    x: 40,
+    y: 5,
+    xMin: 38,
+    xMax: 42,
+    yMin: 3,
+    yMax: 7,
+  },
+  {
+    id: "LOWER_OUTER_RIGHT_DEEP_ID",
+    value: 332,
+    fish: "HARBOR_FISH",
+    x: 60,
+    y: 95,
+    xMin: 58,
+    xMax: 62,
+    yMin: 93,
+    yMax: 97,
+  },
+  {
+    id: "UPPER_LEFT_DEEP_ID",
+    value: 333,
+    fish: "HARBOR_FISH",
+    x: 50,
+    y: 5,
+    xMin: 48,
+    xMax: 52,
+    yMin: 3,
+    yMax: 7,
+  },
+  {
+    id: "LOWER_RIGHT_DEEP_ID",
+    value: 334,
+    fish: "HARBOR_FISH",
+    x: 50,
+    y: 95,
+    xMin: 48,
+    xMax: 52,
+    yMin: 93,
+    yMax: 97,
+  },
+  {
+    id: "UPPER_INNER_LEFT_DEEP_ID",
+    value: 335,
+    fish: "HARBOR_FISH",
+    x: 60,
+    y: 5,
+    xMin: 58,
+    xMax: 62,
+    yMin: 3,
+    yMax: 7,
+  },
+  {
+    id: "LOWER_INNER_RIGHT_DEEP_ID",
+    value: 336,
+    fish: "HARBOR_FISH",
+    x: 40,
+    y: 95,
+    xMin: 38,
+    xMax: 42,
+    yMin: 93,
+    yMax: 97,
+  },
+  {
+    id: "UPPER_CENTER_DEEP_ID",
+    value: 337,
+    fish: "HARBOR_FISH",
+    x: 91,
+    y: 9,
+    xMin: 89,
+    xMax: 93,
+    yMin: 7,
+    yMax: 11,
+  },
+  {
+    id: "LOWER_CENTER_DEEP_ID",
+    value: 338,
+    fish: "HARBOR_FISH",
+    x: 9,
+    y: 91,
+    xMin: 7,
+    xMax: 11,
+    yMin: 89,
+    yMax: 93,
+  },
+  {
+    id: "UPPER_INNER_RIGHT_DEEP_ID",
+    value: 339,
+    fish: "HARBOR_FISH",
+    x: 95,
+    y: 40,
+    xMin: 93,
+    xMax: 97,
+    yMin: 38,
+    yMax: 42,
+  },
+  {
+    id: "LOWER_INNER_LEFT_DEEP_ID",
+    value: 340,
+    fish: "HARBOR_FISH",
+    x: 5,
+    y: 60,
+    xMin: 3,
+    xMax: 7,
+    yMin: 58,
+    yMax: 62,
+  },
+  {
+    id: "UPPER_RIGHT_DEEP_ID",
+    value: 341,
+    fish: "HARBOR_FISH",
+    x: 95,
+    y: 50,
+    xMin: 93,
+    xMax: 97,
+    yMin: 48,
+    yMax: 52,
+  },
+  {
+    id: "LOWER_LEFT_DEEP_ID",
+    value: 342,
+    fish: "HARBOR_FISH",
+    x: 5,
+    y: 50,
+    xMin: 3,
+    xMax: 7,
+    yMin: 48,
+    yMax: 52,
+  },
+  {
+    id: "UPPER_OUTER_RIGHT_DEEP_ID",
+    value: 343,
+    fish: "HARBOR_FISH",
+    x: 95,
+    y: 60,
+    xMin: 93,
+    xMax: 97,
+    yMin: 58,
+    yMax: 62,
+  },
+  {
+    id: "LOWER_OUTER_LEFT_DEEP_ID",
+    value: 344,
+    fish: "HARBOR_FISH",
+    x: 5,
+    y: 40,
+    xMin: 3,
+    xMax: 7,
+    yMin: 38,
+    yMax: 42,
+  },
 ].map((slot) => ({ ...slot, terrain: "WATER_RING", zone: "WATER_RESOURCE_ZONE" }));
 
 function mirroredRectangle(rectangle) {
@@ -247,6 +401,19 @@ for (let index = 0; index < fishSlots.length; index += 2) {
     mirroredRectangle(fishSlots[index]),
     `${fishSlots[index].id} lacks an exact screen-space mirror`,
   );
+}
+
+for (let first = 0; first < fishSlots.length; first += 1) {
+  for (let second = first + 1; second < fishSlots.length; second += 1) {
+    const a = fishSlots[first];
+    const b = fishSlots[second];
+    const overlap =
+      a.xMin <= b.xMax &&
+      b.xMin <= a.xMax &&
+      a.yMin <= b.yMax &&
+      b.yMin <= a.yMax;
+    assert.ok(!overlap, `${a.id} overlaps ${b.id}`);
+  }
 }
 
 for (const rectangle of [...dockBanks, ...fishSlots]) {
@@ -398,7 +565,7 @@ const centralObjects = platforms.map(centralResourceObject).join("\n\n");
 
 const rms = `/* Compatibility: Age of Empires II: Definitive Edition */
 /*
-    The Lord v0.3.3
+    The Lord v0.3.4
     The Garrison 2026 map competition runtime-test candidate.
 
     Geometry method:
@@ -416,7 +583,8 @@ const rms = `/* Compatibility: Age of Empires II: Definitive Edition */
       - isolated 9-villager home islands at the left and right map vertices
       - one starting Transport Ship per player
       - a straight seven-tile beach bank and inset dock cove on each home
-      - four shore fish and six deep fish in five fixed parcels per side
+      - ten fish in five fixed parcels beside each home-to-center channel
+      - 28 additional deep fish in 14 fixed upper/lower sea parcels
       - an upright central DauT portrait island reached only by water
       - 493 harvestable forest tiles form the interior of the hair while a
         dark shoreline outline preserves the portrait silhouette
@@ -490,7 +658,7 @@ ${pixelLands}
 /* Late beach banks and water coves guarantee a straight dock frontage. */
 ${dockBankLands}
 
-/* Reserved water parcels make all twenty fish deterministic. */
+/* Reserved water parcels make all 48 fish deterministic and distributed. */
 ${fishSlotLands}
 
 /* Fixed central platforms make every contested resource deterministic. */
@@ -533,7 +701,7 @@ create_object START_TREE {
     force_placement
     terrain_to_place_on HOME_GROUND
     actor_area VILLAGER_AREA
-    actor_area_radius 2
+    actor_area_radius 4
 }
 
 create_object VILLAGER {
@@ -552,6 +720,7 @@ create_object HOUSE {
     force_placement
     terrain_to_place_on HOME_GROUND
     avoid_actor_area TC_AREA
+    avoid_actor_area VILLAGER_AREA
     temp_min_distance_group_placement 3
 }
 
@@ -615,6 +784,7 @@ create_object FORAGE {
     force_placement
     terrain_to_place_on HOME_GROUND
     avoid_actor_area TC_AREA
+    avoid_actor_area VILLAGER_AREA
 }
 
 create_object START_LUREABLE {
@@ -665,6 +835,7 @@ create_object GOLD {
     force_placement
     terrain_to_place_on HOME_GROUND
     avoid_actor_area TC_AREA
+    avoid_actor_area VILLAGER_AREA
 }
 
 create_object GOLD {
@@ -678,6 +849,7 @@ create_object GOLD {
     max_distance_to_players 12
     force_placement
     terrain_to_place_on HOME_GROUND
+    avoid_actor_area VILLAGER_AREA
     temp_min_distance_group_placement 5
 }
 
@@ -692,6 +864,7 @@ create_object GOLD {
     max_distance_to_players 14
     force_placement
     terrain_to_place_on HOME_GROUND
+    avoid_actor_area VILLAGER_AREA
     temp_min_distance_group_placement 6
 }
 
@@ -707,6 +880,7 @@ create_object STONE {
     force_placement
     terrain_to_place_on HOME_GROUND
     avoid_actor_area TC_AREA
+    avoid_actor_area VILLAGER_AREA
 }
 
 create_object STONE {
@@ -720,6 +894,7 @@ create_object STONE {
     max_distance_to_players 14
     force_placement
     terrain_to_place_on HOME_GROUND
+    avoid_actor_area VILLAGER_AREA
     temp_min_distance_group_placement 6
 }
 
@@ -735,6 +910,8 @@ create_object START_TREE {
     find_closest
     force_placement
     terrain_to_place_on HOME_GROUND
+    avoid_actor_area TC_AREA
+    avoid_actor_area VILLAGER_AREA
     temp_min_distance_group_placement 5
 }
 
@@ -749,6 +926,8 @@ create_object START_TREE {
     max_distance_to_players 13
     force_placement
     terrain_to_place_on HOME_GROUND
+    avoid_actor_area TC_AREA
+    avoid_actor_area VILLAGER_AREA
     temp_min_distance_group_placement 7
 }
 
@@ -761,10 +940,11 @@ create_object START_TREE {
     force_placement
     terrain_to_place_on HOME_GROUND
     avoid_actor_area TC_AREA
+    avoid_actor_area VILLAGER_AREA
     temp_min_distance_group_placement 1
 }
 
-/* Fixed mirrored fish parcels: four shore fish and six deep fish per side. */
+/* Fixed mirrored fish parcels: 20 channel fish plus 28 around the portrait. */
 ${fixedFishObjects}
 
 /* Deterministic neutral treasure on the central portrait island. */
@@ -820,10 +1000,10 @@ function svgForMap() {
 
   return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title description">
-  <title id="title">The Lord v0.3.3 upright image-grid map reference</title>
+  <title id="title">The Lord v0.3.4 upright image-grid map reference</title>
   <desc id="description">An upright terrain portrait of smiling DauT between two isolated player islands, with central contested resources.</desc>
   <rect width="1600" height="900" fill="#edf0ef"/>
-  <text x="60" y="58" font-family="Arial, sans-serif" font-size="30" font-weight="700" fill="#202725">The Lord v0.3.3 | upright central treasure portrait</text>
+  <text x="60" y="58" font-family="Arial, sans-serif" font-size="30" font-weight="700" fill="#202725">The Lord v0.3.4 | upright central treasure portrait</text>
   <text x="1540" y="58" text-anchor="end" font-family="Arial, sans-serif" font-size="16" fill="#59635f">DESIGN REFERENCE | NOT AN IN-GAME SCREENSHOT</text>
   <polygon points="${mapPoint(100, 0).x},${mapPoint(100, 0).y} ${mapPoint(100, 100).x},${mapPoint(100, 100).y} ${mapPoint(0, 100).x},${mapPoint(0, 100).y} ${mapPoint(0, 0).x},${mapPoint(0, 0).y}" fill="#305db6" stroke="#173f58" stroke-width="5"/>
   <g shape-rendering="crispEdges">
@@ -849,7 +1029,7 @@ function svgForMap() {
     <line x1="1045" y1="465" x2="1500" y2="465" stroke="#d1d6d3" stroke-width="2"/>
     <text x="1045" y="513" font-size="21" font-weight="700">Competitive structure</text>
     <text x="1045" y="551" font-size="18">Two isolated, mirrored home islands</text>
-    <text x="1045" y="585" font-size="18">Straight dock cove and 10 fixed fish per side</text>
+    <text x="1045" y="585" font-size="18">48 fixed fish across channels and outer sea</text>
     <text x="1045" y="619" font-size="18">One starting Transport Ship per player</text>
     <text x="1045" y="653" font-size="18">Water control decides access to the treasure</text>
     <line x1="1045" y1="692" x2="1500" y2="692" stroke="#d1d6d3" stroke-width="2"/>

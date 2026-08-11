@@ -2,18 +2,18 @@
 
 Date: 2026-08-11
 
-This report covers the `v0.3.3` dock-and-fish correction. Static checks validate the generated source contract. Only Age of Empires II: Definitive Edition can prove generation speed, object placement, pathing, AI behavior, dock footprints, transport behavior, runtime stability, terrain colors, and live minimap readability.
+This report covers the `v0.3.4` fish-distribution and start-clearance correction. Static checks validate the generated source contract. Only Age of Empires II: Definitive Edition can prove generation speed, object placement, pathing, AI behavior, dock footprints, transport behavior, runtime stability, terrain colors, and live minimap readability.
 
 ## Artifact Hashes
 
 | Artifact | SHA-256 |
 | --- | --- |
-| `The Lord.rms` | `47f0305f44bbde770d6bb320b7dc799600ae73a55387f2011d4e9c9677c94eea` |
+| `The Lord.rms` | `0af563720ed0886fb52e7abd06b15ed61737c5f463c1a821e567aae96f0107b7` |
 | `tools/portrait-grid.txt` | `9cd13c8f967e05c1588e5c6792c12e75a292e5c13bcd35156d0bd49930d6d274` |
-| `tools/generate-portrait.mjs` | `53118caf13aa333b8ba9cf35ee7cc55e06a7eed5bc3fcc6759461fb126610d55` |
-| `tools/validate-rms.mjs` | `32697f506d460d1dc4f77829068f9174dc15fa1ef30eda4630edda50b2a0c37b` |
-| `submission/layout-reference.svg` | `763cb228ef480121d9d699953c10177f1ca2a546b55a791cc0c0baa58d686a0c` |
-| `submission/layout-reference.png` | `fc682507c8f3091ba4d767a73d8fbce28f27ac11f38ffe0e6d8b8010f573fe49` |
+| `tools/generate-portrait.mjs` | `cca17f2a53e9f333501bbbef1037adbf05cec5006df08c2688998561d153c629` |
+| `tools/validate-rms.mjs` | `222402bccf0abe0748fb06608e8689708d4983ec4c5f59b78d671631e08c82c9` |
+| `submission/layout-reference.svg` | `c3f3490117f799a2fc27d747bd92ca11c943b5ef3515077f3aa921d30ebbfbe1` |
+| `submission/layout-reference.png` | `2bede20e294d599c05f0853f89b4cf47a0c460d14c0df8a7d69dfe91aa9b7494` |
 
 ## Passed Checks
 
@@ -30,7 +30,7 @@ Result: pass.
 - `The Lord.rms` and `submission/layout-reference.svg` exactly match the reviewed terrain grid and generator.
 - The source grid contains exactly 101 rows and 101 columns.
 - Exactly 5,591 non-water pixels become fixed zero-size lands using the `image-to-rms` per-tile principle.
-- The RMS contains 5,620 authored lands: 2 assigned starts, 5,591 image tiles, 2 dock banks, 10 fixed fish parcels, and 15 deterministic central platforms.
+- The RMS contains 5,634 authored lands: 2 assigned starts, 5,591 image tiles, 2 dock banks, 24 fixed fish parcels, and 15 deterministic central platforms.
 - The two assigned player lands are the first lands in the script, before every neutral raster land, and neither carries a `land_id`.
 - The generated portrait uses corrected minimap axes: horizontal `x + y`, vertical `y - x`.
 
@@ -50,6 +50,8 @@ Result: pass.
 - The portrait occupies screen-space bounds `u=-32..32`, `v=-70..74`, keeping hair above the face and chin below it.
 - Each player receives a Town Center, 9 villagers, 2 houses, a scout, a Transport Ship, standard opening food, 15 gold, 9 stone, and 79 trees.
 - Each side receives exactly 4 shore fish and 6 deep fish across five fixed mirrored water parcels.
+- Fourteen additional mirrored upper/lower sea parcels hold 28 deep fish, bringing the map total to 48 fish: 8 shore and 40 deep.
+- A radius-4 villager clearing is mandatory, and every house, berry, mine, and home-tree block avoids it; both grouped woodlines also avoid the Town Center area.
 - Each home has a mirrored 7-tile straight beach bank directly adjoining an inset terrain-1 water cove.
 - The portrait contains 493 harvestable hair-forest tiles, 21 sparse mirrored beard-forest tiles, 28 neutral gold, 20 neutral stone, 12 neutral deer, and 5 relics.
 - Every beard-forest tile stays in the lower beard, avoids water and resource platforms, and has an exact screen-space mirror.
@@ -71,7 +73,7 @@ Result: pass.
 - `bash -n tools/package-submission.sh`: pass
 - `xmllint --noout submission/layout-reference.svg`: pass
 - Rendered reference: 1600 x 900 PNG, visually inspected
-- RMS size: 40,274 lines, 625,591 bytes
+- RMS size: 40,721 lines, 636,087 bytes
 - Packager gate: correctly rejects a release while the four authentic in-game screenshots are missing
 
 ## Runtime Status
@@ -80,4 +82,6 @@ The live `v0.3.0` test confirmed that the exact raster generates and that the up
 
 The remaining cause was the `land_id` on each assigned home land. Definitive Edition disables `set_place_for_every_player` for player lands carrying an ID, so every starting object block was detached from the two intended origins. `v0.3.2` removes the IDs only from those two player lands; neutral treasure lands keep their IDs for deterministic placement. The validator now rejects any assigned player land containing `land_id`.
 
-The previous build was used for the submitted live map after its starts, economy, portrait, and separation were checked in game. Subsequent feedback identified two water-economy defects: the diagonal home shore did not expose a reliable dock footprint, and player-relative fish searches could produce no usable fish. Version 0.3.3 adds authored straight beach banks with inset water coves and ten fixed fish per side. A targeted 1v1 retest of dock construction and all ten fish on both sides remains required before replacing the submitted RMS.
+The previous build was used for the submitted live map after its starts, economy, portrait, and separation were checked in game. Subsequent feedback identified two water-economy defects: the diagonal home shore did not expose a reliable dock footprint, and player-relative fish searches could produce no usable fish. Version 0.3.3 added authored straight beach banks with inset water coves and ten fixed fish per side.
+
+The latest v0.3.3 screenshots then exposed two further problems: all fish remained in the two base-to-center channels, and a starting villager could be enclosed by a home woodline for both players. Version 0.3.4 adds 28 deep fish in fourteen fixed plots around the upper and lower sea, expands the villager actor area from radius 2 to 4, and makes every blocking home object avoid that clearing. A targeted 1v1 retest of all 48 fish, both docks, and all nine villagers exiting freely remains required.

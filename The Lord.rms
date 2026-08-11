@@ -1,6 +1,6 @@
 /* Compatibility: Age of Empires II: Definitive Edition */
 /*
-    The Lord v0.3.3
+    The Lord v0.3.4
     The Garrison 2026 map competition runtime-test candidate.
 
     Geometry method:
@@ -18,7 +18,8 @@
       - isolated 9-villager home islands at the left and right map vertices
       - one starting Transport Ship per player
       - a straight seven-tile beach bank and inset dock cove on each home
-      - four shore fish and six deep fish in five fixed parcels per side
+      - ten fish in five fixed parcels beside each home-to-center channel
+      - 28 additional deep fish in 14 fixed upper/lower sea parcels
       - an upright central DauT portrait island reached only by water
       - 493 harvestable forest tiles form the interior of the hair while a
         dark shoreline outline preserves the portrait silhouette
@@ -70,6 +71,20 @@
 #const RIGHT_DEEP_B_ID 325
 #const LEFT_DEEP_C_ID 323
 #const RIGHT_DEEP_C_ID 326
+#const UPPER_OUTER_LEFT_DEEP_ID 331
+#const LOWER_OUTER_RIGHT_DEEP_ID 332
+#const UPPER_LEFT_DEEP_ID 333
+#const LOWER_RIGHT_DEEP_ID 334
+#const UPPER_INNER_LEFT_DEEP_ID 335
+#const LOWER_INNER_RIGHT_DEEP_ID 336
+#const UPPER_CENTER_DEEP_ID 337
+#const LOWER_CENTER_DEEP_ID 338
+#const UPPER_INNER_RIGHT_DEEP_ID 339
+#const LOWER_INNER_LEFT_DEEP_ID 340
+#const UPPER_RIGHT_DEEP_ID 341
+#const LOWER_LEFT_DEEP_ID 342
+#const UPPER_OUTER_RIGHT_DEEP_ID 343
+#const LOWER_OUTER_LEFT_DEEP_ID 344
 
 /* Central resource and relic lands. */
 #const GOLD_UPPER_LEFT_ID 201
@@ -39326,7 +39341,7 @@ create_land {
     land_id RIGHT_DOCK_BANK_ID
 }
 
-/* Reserved water parcels make all twenty fish deterministic. */
+/* Reserved water parcels make all 48 fish deterministic and distributed. */
 create_land {
     terrain_type WATER_RING
     land_percent 100
@@ -39485,6 +39500,230 @@ create_land {
     other_zone_avoidance_distance 0
     zone WATER_RESOURCE_ZONE
     land_id RIGHT_DEEP_C_ID
+}
+
+create_land {
+    terrain_type WATER_RING
+    land_percent 100
+    base_size 1
+    land_position 40 5
+    left_border 38
+    right_border 58
+    top_border 3
+    bottom_border 93
+    border_fuzziness 100
+    clumping_factor 100
+    other_zone_avoidance_distance 0
+    zone WATER_RESOURCE_ZONE
+    land_id UPPER_OUTER_LEFT_DEEP_ID
+}
+
+create_land {
+    terrain_type WATER_RING
+    land_percent 100
+    base_size 1
+    land_position 60 95
+    left_border 58
+    right_border 38
+    top_border 93
+    bottom_border 3
+    border_fuzziness 100
+    clumping_factor 100
+    other_zone_avoidance_distance 0
+    zone WATER_RESOURCE_ZONE
+    land_id LOWER_OUTER_RIGHT_DEEP_ID
+}
+
+create_land {
+    terrain_type WATER_RING
+    land_percent 100
+    base_size 1
+    land_position 50 5
+    left_border 48
+    right_border 48
+    top_border 3
+    bottom_border 93
+    border_fuzziness 100
+    clumping_factor 100
+    other_zone_avoidance_distance 0
+    zone WATER_RESOURCE_ZONE
+    land_id UPPER_LEFT_DEEP_ID
+}
+
+create_land {
+    terrain_type WATER_RING
+    land_percent 100
+    base_size 1
+    land_position 50 95
+    left_border 48
+    right_border 48
+    top_border 93
+    bottom_border 3
+    border_fuzziness 100
+    clumping_factor 100
+    other_zone_avoidance_distance 0
+    zone WATER_RESOURCE_ZONE
+    land_id LOWER_RIGHT_DEEP_ID
+}
+
+create_land {
+    terrain_type WATER_RING
+    land_percent 100
+    base_size 1
+    land_position 60 5
+    left_border 58
+    right_border 38
+    top_border 3
+    bottom_border 93
+    border_fuzziness 100
+    clumping_factor 100
+    other_zone_avoidance_distance 0
+    zone WATER_RESOURCE_ZONE
+    land_id UPPER_INNER_LEFT_DEEP_ID
+}
+
+create_land {
+    terrain_type WATER_RING
+    land_percent 100
+    base_size 1
+    land_position 40 95
+    left_border 38
+    right_border 58
+    top_border 93
+    bottom_border 3
+    border_fuzziness 100
+    clumping_factor 100
+    other_zone_avoidance_distance 0
+    zone WATER_RESOURCE_ZONE
+    land_id LOWER_INNER_RIGHT_DEEP_ID
+}
+
+create_land {
+    terrain_type WATER_RING
+    land_percent 100
+    base_size 1
+    land_position 91 9
+    left_border 89
+    right_border 7
+    top_border 7
+    bottom_border 89
+    border_fuzziness 100
+    clumping_factor 100
+    other_zone_avoidance_distance 0
+    zone WATER_RESOURCE_ZONE
+    land_id UPPER_CENTER_DEEP_ID
+}
+
+create_land {
+    terrain_type WATER_RING
+    land_percent 100
+    base_size 1
+    land_position 9 91
+    left_border 7
+    right_border 89
+    top_border 89
+    bottom_border 7
+    border_fuzziness 100
+    clumping_factor 100
+    other_zone_avoidance_distance 0
+    zone WATER_RESOURCE_ZONE
+    land_id LOWER_CENTER_DEEP_ID
+}
+
+create_land {
+    terrain_type WATER_RING
+    land_percent 100
+    base_size 1
+    land_position 95 40
+    left_border 93
+    right_border 3
+    top_border 38
+    bottom_border 58
+    border_fuzziness 100
+    clumping_factor 100
+    other_zone_avoidance_distance 0
+    zone WATER_RESOURCE_ZONE
+    land_id UPPER_INNER_RIGHT_DEEP_ID
+}
+
+create_land {
+    terrain_type WATER_RING
+    land_percent 100
+    base_size 1
+    land_position 5 60
+    left_border 3
+    right_border 93
+    top_border 58
+    bottom_border 38
+    border_fuzziness 100
+    clumping_factor 100
+    other_zone_avoidance_distance 0
+    zone WATER_RESOURCE_ZONE
+    land_id LOWER_INNER_LEFT_DEEP_ID
+}
+
+create_land {
+    terrain_type WATER_RING
+    land_percent 100
+    base_size 1
+    land_position 95 50
+    left_border 93
+    right_border 3
+    top_border 48
+    bottom_border 48
+    border_fuzziness 100
+    clumping_factor 100
+    other_zone_avoidance_distance 0
+    zone WATER_RESOURCE_ZONE
+    land_id UPPER_RIGHT_DEEP_ID
+}
+
+create_land {
+    terrain_type WATER_RING
+    land_percent 100
+    base_size 1
+    land_position 5 50
+    left_border 3
+    right_border 93
+    top_border 48
+    bottom_border 48
+    border_fuzziness 100
+    clumping_factor 100
+    other_zone_avoidance_distance 0
+    zone WATER_RESOURCE_ZONE
+    land_id LOWER_LEFT_DEEP_ID
+}
+
+create_land {
+    terrain_type WATER_RING
+    land_percent 100
+    base_size 1
+    land_position 95 60
+    left_border 93
+    right_border 3
+    top_border 58
+    bottom_border 38
+    border_fuzziness 100
+    clumping_factor 100
+    other_zone_avoidance_distance 0
+    zone WATER_RESOURCE_ZONE
+    land_id UPPER_OUTER_RIGHT_DEEP_ID
+}
+
+create_land {
+    terrain_type WATER_RING
+    land_percent 100
+    base_size 1
+    land_position 5 40
+    left_border 3
+    right_border 93
+    top_border 38
+    bottom_border 58
+    border_fuzziness 100
+    clumping_factor 100
+    other_zone_avoidance_distance 0
+    zone WATER_RESOURCE_ZONE
+    land_id LOWER_OUTER_LEFT_DEEP_ID
 }
 
 /* Fixed central platforms make every contested resource deterministic. */
@@ -39765,7 +40004,7 @@ create_object START_TREE {
     force_placement
     terrain_to_place_on HOME_GROUND
     actor_area VILLAGER_AREA
-    actor_area_radius 2
+    actor_area_radius 4
 }
 
 create_object VILLAGER {
@@ -39784,6 +40023,7 @@ create_object HOUSE {
     force_placement
     terrain_to_place_on HOME_GROUND
     avoid_actor_area TC_AREA
+    avoid_actor_area VILLAGER_AREA
     temp_min_distance_group_placement 3
 }
 
@@ -39847,6 +40087,7 @@ create_object FORAGE {
     force_placement
     terrain_to_place_on HOME_GROUND
     avoid_actor_area TC_AREA
+    avoid_actor_area VILLAGER_AREA
 }
 
 create_object START_LUREABLE {
@@ -39897,6 +40138,7 @@ create_object GOLD {
     force_placement
     terrain_to_place_on HOME_GROUND
     avoid_actor_area TC_AREA
+    avoid_actor_area VILLAGER_AREA
 }
 
 create_object GOLD {
@@ -39910,6 +40152,7 @@ create_object GOLD {
     max_distance_to_players 12
     force_placement
     terrain_to_place_on HOME_GROUND
+    avoid_actor_area VILLAGER_AREA
     temp_min_distance_group_placement 5
 }
 
@@ -39924,6 +40167,7 @@ create_object GOLD {
     max_distance_to_players 14
     force_placement
     terrain_to_place_on HOME_GROUND
+    avoid_actor_area VILLAGER_AREA
     temp_min_distance_group_placement 6
 }
 
@@ -39939,6 +40183,7 @@ create_object STONE {
     force_placement
     terrain_to_place_on HOME_GROUND
     avoid_actor_area TC_AREA
+    avoid_actor_area VILLAGER_AREA
 }
 
 create_object STONE {
@@ -39952,6 +40197,7 @@ create_object STONE {
     max_distance_to_players 14
     force_placement
     terrain_to_place_on HOME_GROUND
+    avoid_actor_area VILLAGER_AREA
     temp_min_distance_group_placement 6
 }
 
@@ -39967,6 +40213,8 @@ create_object START_TREE {
     find_closest
     force_placement
     terrain_to_place_on HOME_GROUND
+    avoid_actor_area TC_AREA
+    avoid_actor_area VILLAGER_AREA
     temp_min_distance_group_placement 5
 }
 
@@ -39981,6 +40229,8 @@ create_object START_TREE {
     max_distance_to_players 13
     force_placement
     terrain_to_place_on HOME_GROUND
+    avoid_actor_area TC_AREA
+    avoid_actor_area VILLAGER_AREA
     temp_min_distance_group_placement 7
 }
 
@@ -39993,10 +40243,11 @@ create_object START_TREE {
     force_placement
     terrain_to_place_on HOME_GROUND
     avoid_actor_area TC_AREA
+    avoid_actor_area VILLAGER_AREA
     temp_min_distance_group_placement 1
 }
 
-/* Fixed mirrored fish parcels: four shore fish and six deep fish per side. */
+/* Fixed mirrored fish parcels: 20 channel fish plus 28 around the portrait. */
 create_object SHORE_FISH {
     number_of_objects 1
     number_of_groups 2
@@ -40130,6 +40381,202 @@ create_object HARBOR_FISH {
     set_loose_grouping
     set_gaia_object_only
     place_on_specific_land_id RIGHT_DEEP_C_ID
+    avoid_other_land_zones 0
+    find_closest
+    force_placement
+    terrain_to_place_on WATER_RING
+    temp_min_distance_group_placement 4
+}
+
+create_object HARBOR_FISH {
+    number_of_objects 1
+    number_of_groups 2
+    group_placement_radius 1
+    set_loose_grouping
+    set_gaia_object_only
+    place_on_specific_land_id UPPER_OUTER_LEFT_DEEP_ID
+    avoid_other_land_zones 0
+    find_closest
+    force_placement
+    terrain_to_place_on WATER_RING
+    temp_min_distance_group_placement 4
+}
+
+create_object HARBOR_FISH {
+    number_of_objects 1
+    number_of_groups 2
+    group_placement_radius 1
+    set_loose_grouping
+    set_gaia_object_only
+    place_on_specific_land_id LOWER_OUTER_RIGHT_DEEP_ID
+    avoid_other_land_zones 0
+    find_closest
+    force_placement
+    terrain_to_place_on WATER_RING
+    temp_min_distance_group_placement 4
+}
+
+create_object HARBOR_FISH {
+    number_of_objects 1
+    number_of_groups 2
+    group_placement_radius 1
+    set_loose_grouping
+    set_gaia_object_only
+    place_on_specific_land_id UPPER_LEFT_DEEP_ID
+    avoid_other_land_zones 0
+    find_closest
+    force_placement
+    terrain_to_place_on WATER_RING
+    temp_min_distance_group_placement 4
+}
+
+create_object HARBOR_FISH {
+    number_of_objects 1
+    number_of_groups 2
+    group_placement_radius 1
+    set_loose_grouping
+    set_gaia_object_only
+    place_on_specific_land_id LOWER_RIGHT_DEEP_ID
+    avoid_other_land_zones 0
+    find_closest
+    force_placement
+    terrain_to_place_on WATER_RING
+    temp_min_distance_group_placement 4
+}
+
+create_object HARBOR_FISH {
+    number_of_objects 1
+    number_of_groups 2
+    group_placement_radius 1
+    set_loose_grouping
+    set_gaia_object_only
+    place_on_specific_land_id UPPER_INNER_LEFT_DEEP_ID
+    avoid_other_land_zones 0
+    find_closest
+    force_placement
+    terrain_to_place_on WATER_RING
+    temp_min_distance_group_placement 4
+}
+
+create_object HARBOR_FISH {
+    number_of_objects 1
+    number_of_groups 2
+    group_placement_radius 1
+    set_loose_grouping
+    set_gaia_object_only
+    place_on_specific_land_id LOWER_INNER_RIGHT_DEEP_ID
+    avoid_other_land_zones 0
+    find_closest
+    force_placement
+    terrain_to_place_on WATER_RING
+    temp_min_distance_group_placement 4
+}
+
+create_object HARBOR_FISH {
+    number_of_objects 1
+    number_of_groups 2
+    group_placement_radius 1
+    set_loose_grouping
+    set_gaia_object_only
+    place_on_specific_land_id UPPER_CENTER_DEEP_ID
+    avoid_other_land_zones 0
+    find_closest
+    force_placement
+    terrain_to_place_on WATER_RING
+    temp_min_distance_group_placement 4
+}
+
+create_object HARBOR_FISH {
+    number_of_objects 1
+    number_of_groups 2
+    group_placement_radius 1
+    set_loose_grouping
+    set_gaia_object_only
+    place_on_specific_land_id LOWER_CENTER_DEEP_ID
+    avoid_other_land_zones 0
+    find_closest
+    force_placement
+    terrain_to_place_on WATER_RING
+    temp_min_distance_group_placement 4
+}
+
+create_object HARBOR_FISH {
+    number_of_objects 1
+    number_of_groups 2
+    group_placement_radius 1
+    set_loose_grouping
+    set_gaia_object_only
+    place_on_specific_land_id UPPER_INNER_RIGHT_DEEP_ID
+    avoid_other_land_zones 0
+    find_closest
+    force_placement
+    terrain_to_place_on WATER_RING
+    temp_min_distance_group_placement 4
+}
+
+create_object HARBOR_FISH {
+    number_of_objects 1
+    number_of_groups 2
+    group_placement_radius 1
+    set_loose_grouping
+    set_gaia_object_only
+    place_on_specific_land_id LOWER_INNER_LEFT_DEEP_ID
+    avoid_other_land_zones 0
+    find_closest
+    force_placement
+    terrain_to_place_on WATER_RING
+    temp_min_distance_group_placement 4
+}
+
+create_object HARBOR_FISH {
+    number_of_objects 1
+    number_of_groups 2
+    group_placement_radius 1
+    set_loose_grouping
+    set_gaia_object_only
+    place_on_specific_land_id UPPER_RIGHT_DEEP_ID
+    avoid_other_land_zones 0
+    find_closest
+    force_placement
+    terrain_to_place_on WATER_RING
+    temp_min_distance_group_placement 4
+}
+
+create_object HARBOR_FISH {
+    number_of_objects 1
+    number_of_groups 2
+    group_placement_radius 1
+    set_loose_grouping
+    set_gaia_object_only
+    place_on_specific_land_id LOWER_LEFT_DEEP_ID
+    avoid_other_land_zones 0
+    find_closest
+    force_placement
+    terrain_to_place_on WATER_RING
+    temp_min_distance_group_placement 4
+}
+
+create_object HARBOR_FISH {
+    number_of_objects 1
+    number_of_groups 2
+    group_placement_radius 1
+    set_loose_grouping
+    set_gaia_object_only
+    place_on_specific_land_id UPPER_OUTER_RIGHT_DEEP_ID
+    avoid_other_land_zones 0
+    find_closest
+    force_placement
+    terrain_to_place_on WATER_RING
+    temp_min_distance_group_placement 4
+}
+
+create_object HARBOR_FISH {
+    number_of_objects 1
+    number_of_groups 2
+    group_placement_radius 1
+    set_loose_grouping
+    set_gaia_object_only
+    place_on_specific_land_id LOWER_OUTER_LEFT_DEEP_ID
     avoid_other_land_zones 0
     find_closest
     force_placement

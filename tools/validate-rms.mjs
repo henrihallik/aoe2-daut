@@ -209,6 +209,20 @@ const expectedConstants = new Map([
   ["RIGHT_DEEP_A_ID", 324],
   ["RIGHT_DEEP_B_ID", 325],
   ["RIGHT_DEEP_C_ID", 326],
+  ["UPPER_OUTER_LEFT_DEEP_ID", 331],
+  ["LOWER_OUTER_RIGHT_DEEP_ID", 332],
+  ["UPPER_LEFT_DEEP_ID", 333],
+  ["LOWER_RIGHT_DEEP_ID", 334],
+  ["UPPER_INNER_LEFT_DEEP_ID", 335],
+  ["LOWER_INNER_RIGHT_DEEP_ID", 336],
+  ["UPPER_CENTER_DEEP_ID", 337],
+  ["LOWER_CENTER_DEEP_ID", 338],
+  ["UPPER_INNER_RIGHT_DEEP_ID", 339],
+  ["LOWER_INNER_LEFT_DEEP_ID", 340],
+  ["UPPER_RIGHT_DEEP_ID", 341],
+  ["LOWER_LEFT_DEEP_ID", 342],
+  ["UPPER_OUTER_RIGHT_DEEP_ID", 343],
+  ["LOWER_OUTER_LEFT_DEEP_ID", 344],
   ["GOLD_UPPER_LEFT_ID", 201],
   ["GOLD_UPPER_RIGHT_ID", 202],
   ["GOLD_LOWER_LEFT_ID", 203],
@@ -416,7 +430,7 @@ assert.equal(waterFacingHairOutline, 34, "the dark water-facing hair outline dri
 const lands = blocksFor("create_land", code, false);
 assert.equal(
   lands.length,
-  5620,
+  5634,
   "image tiles, homes, dock banks, fish parcels, or central platforms are missing",
 );
 const pixelLands = lands.filter(
@@ -490,6 +504,20 @@ const fixedRectangleExpectations = new Map([
   ["RIGHT_DEEP_B_ID", { terrain: "WATER_RING", zone: "WATER_RESOURCE_ZONE", position: [74, 65], borders: [71, 23, 62, 32] }],
   ["LEFT_DEEP_C_ID", { terrain: "WATER_RING", zone: "WATER_RESOURCE_ZONE", position: [33, 30], borders: [31, 65, 28, 68] }],
   ["RIGHT_DEEP_C_ID", { terrain: "WATER_RING", zone: "WATER_RESOURCE_ZONE", position: [67, 70], borders: [65, 31, 68, 28] }],
+  ["UPPER_OUTER_LEFT_DEEP_ID", { terrain: "WATER_RING", zone: "WATER_RESOURCE_ZONE", position: [40, 5], borders: [38, 58, 3, 93] }],
+  ["LOWER_OUTER_RIGHT_DEEP_ID", { terrain: "WATER_RING", zone: "WATER_RESOURCE_ZONE", position: [60, 95], borders: [58, 38, 93, 3] }],
+  ["UPPER_LEFT_DEEP_ID", { terrain: "WATER_RING", zone: "WATER_RESOURCE_ZONE", position: [50, 5], borders: [48, 48, 3, 93] }],
+  ["LOWER_RIGHT_DEEP_ID", { terrain: "WATER_RING", zone: "WATER_RESOURCE_ZONE", position: [50, 95], borders: [48, 48, 93, 3] }],
+  ["UPPER_INNER_LEFT_DEEP_ID", { terrain: "WATER_RING", zone: "WATER_RESOURCE_ZONE", position: [60, 5], borders: [58, 38, 3, 93] }],
+  ["LOWER_INNER_RIGHT_DEEP_ID", { terrain: "WATER_RING", zone: "WATER_RESOURCE_ZONE", position: [40, 95], borders: [38, 58, 93, 3] }],
+  ["UPPER_CENTER_DEEP_ID", { terrain: "WATER_RING", zone: "WATER_RESOURCE_ZONE", position: [91, 9], borders: [89, 7, 7, 89] }],
+  ["LOWER_CENTER_DEEP_ID", { terrain: "WATER_RING", zone: "WATER_RESOURCE_ZONE", position: [9, 91], borders: [7, 89, 89, 7] }],
+  ["UPPER_INNER_RIGHT_DEEP_ID", { terrain: "WATER_RING", zone: "WATER_RESOURCE_ZONE", position: [95, 40], borders: [93, 3, 38, 58] }],
+  ["LOWER_INNER_LEFT_DEEP_ID", { terrain: "WATER_RING", zone: "WATER_RESOURCE_ZONE", position: [5, 60], borders: [3, 93, 58, 38] }],
+  ["UPPER_RIGHT_DEEP_ID", { terrain: "WATER_RING", zone: "WATER_RESOURCE_ZONE", position: [95, 50], borders: [93, 3, 48, 48] }],
+  ["LOWER_LEFT_DEEP_ID", { terrain: "WATER_RING", zone: "WATER_RESOURCE_ZONE", position: [5, 50], borders: [3, 93, 48, 48] }],
+  ["UPPER_OUTER_RIGHT_DEEP_ID", { terrain: "WATER_RING", zone: "WATER_RESOURCE_ZONE", position: [95, 60], borders: [93, 3, 58, 38] }],
+  ["LOWER_OUTER_LEFT_DEEP_ID", { terrain: "WATER_RING", zone: "WATER_RESOURCE_ZONE", position: [5, 40], borders: [3, 93, 38, 58] }],
 ]);
 
 for (const [id, expected] of fixedRectangleExpectations) {
@@ -514,7 +542,7 @@ for (const [id, expected] of fixedRectangleExpectations) {
 }
 
 assert.deepEqual(
-  lands.slice(5593, 5605).map((land) => valueFor("land_id", land.body)),
+  lands.slice(5593, 5619).map((land) => valueFor("land_id", land.body)),
   [...fixedRectangleExpectations.keys()],
   "dock banks must be painted after the image, followed by water coves and fish parcels",
 );
@@ -577,13 +605,27 @@ const fixedFishExpectations = new Map([
   ["RIGHT_DEEP_B_ID", "HARBOR_FISH"],
   ["LEFT_DEEP_C_ID", "HARBOR_FISH"],
   ["RIGHT_DEEP_C_ID", "HARBOR_FISH"],
+  ["UPPER_OUTER_LEFT_DEEP_ID", "HARBOR_FISH"],
+  ["LOWER_OUTER_RIGHT_DEEP_ID", "HARBOR_FISH"],
+  ["UPPER_LEFT_DEEP_ID", "HARBOR_FISH"],
+  ["LOWER_RIGHT_DEEP_ID", "HARBOR_FISH"],
+  ["UPPER_INNER_LEFT_DEEP_ID", "HARBOR_FISH"],
+  ["LOWER_INNER_RIGHT_DEEP_ID", "HARBOR_FISH"],
+  ["UPPER_CENTER_DEEP_ID", "HARBOR_FISH"],
+  ["LOWER_CENTER_DEEP_ID", "HARBOR_FISH"],
+  ["UPPER_INNER_RIGHT_DEEP_ID", "HARBOR_FISH"],
+  ["LOWER_INNER_LEFT_DEEP_ID", "HARBOR_FISH"],
+  ["UPPER_RIGHT_DEEP_ID", "HARBOR_FISH"],
+  ["LOWER_LEFT_DEEP_ID", "HARBOR_FISH"],
+  ["UPPER_OUTER_RIGHT_DEEP_ID", "HARBOR_FISH"],
+  ["LOWER_OUTER_LEFT_DEEP_ID", "HARBOR_FISH"],
 ]);
 const neutralFish = neutral.filter((object) =>
   ["SHORE_FISH", "HARBOR_FISH"].includes(object.name),
 );
 assert.equal(neutralFish.length, fixedFishExpectations.size, "every fish parcel needs one block");
 assert.equal(totalFor("SHORE_FISH", neutralFish), 8, "four shore parcels need two fish each");
-assert.equal(totalFor("HARBOR_FISH", neutralFish), 12, "six deep parcels need two fish each");
+assert.equal(totalFor("HARBOR_FISH", neutralFish), 40, "twenty deep parcels need two fish each");
 
 for (const [id, fishType] of fixedFishExpectations) {
   const matches = neutralFish.filter(
@@ -611,6 +653,12 @@ for (const side of ["LEFT", "RIGHT"]) {
   assert.equal(totalFor("SHORE_FISH", sideFish), 4, `${side} side needs four shore fish`);
   assert.equal(totalFor("HARBOR_FISH", sideFish), 6, `${side} side needs six deep fish`);
 }
+
+const outerSeaFish = neutralFish.filter((fish) =>
+  /^(UPPER|LOWER)_/.test(valueFor("place_on_specific_land_id", fish.body)),
+);
+assert.equal(outerSeaFish.length, 14, "the upper and lower sea need fourteen fish parcels");
+assert.equal(totalFor("HARBOR_FISH", outerSeaFish), 28, "the outer sea needs 28 deep fish");
 
 for (const [name, expected] of [
   ["TOWN_CENTER", 1],
@@ -648,6 +696,35 @@ assert.equal(
 const villagers = perPlayer.filter((block) => block.name === "VILLAGER");
 assert.equal(villagers.length, 1, "villagers must use one compact start block");
 assert.equal(valueFor("actor_area_to_place_in", villagers[0].body), "VILLAGER_AREA");
+const villagerAnchors = perPlayer.filter(
+  (block) => valueFor("actor_area", block.body) === "VILLAGER_AREA",
+);
+assert.equal(villagerAnchors.length, 1, "villagers need one shared placement anchor");
+assert.equal(
+  valueFor("actor_area_radius", villagerAnchors[0].body),
+  "4",
+  "the villager clearance must remain large enough for all nine units to exit",
+);
+const blockingHomeObjects = perPlayer.filter(
+  (block) =>
+    ["HOUSE", "FORAGE", "GOLD", "STONE", "START_TREE"].includes(block.name) &&
+    block !== villagerAnchors[0],
+);
+assert.equal(blockingHomeObjects.length, 10, "all blocking home-object blocks must be tracked");
+for (const block of blockingHomeObjects) {
+  assert.match(
+    block.body,
+    /\bavoid_actor_area\s+VILLAGER_AREA\b/,
+    `${block.name} must not enclose the starting villagers`,
+  );
+}
+const groupedHomeWood = blockingHomeObjects.filter(
+  (block) => block.name === "START_TREE" && valueFor("number_of_objects", block.body) === "35",
+);
+assert.equal(groupedHomeWood.length, 2, "both 35-tree home woodlines must be tracked");
+for (const woodline of groupedHomeWood) {
+  assert.match(woodline.body, /\bavoid_actor_area\s+TC_AREA\b/);
+}
 const transports = perPlayer.filter((block) => block.name === "START_TRANSPORT");
 assert.equal(transports.length, 1, "each player requires one starting transport block");
 assert.equal(valueFor("terrain_to_place_on", transports[0].body), "WATER_RING");
@@ -657,7 +734,8 @@ console.log("  geometry: 5,591 exact image-to-rms-style terrain tiles on a 101 x
 console.log("  orientation: upright built-in minimap axes, face u=-32..32 and v=-70..74");
 console.log("  topology: one 3,981-tile portrait island and two isolated 805-tile home islands");
 console.log("  start: ID-free assigned lands first, mirrored 9-villager islands, one Transport Ship each");
-console.log("  home economy: 15 gold, 9 stone, standard food, 79 trees, and 10 fixed fish per side");
+console.log("  home economy: 15 gold, 9 stone, standard food, 79 trees, and 10 channel fish per side");
+console.log("  outer sea: 28 additional deep fish in 14 mirrored upper/lower parcels");
 console.log("  dock access: mirrored 7-tile straight beach banks with inset terrain-1 coves");
 console.log("  central treasure: 493 hair + 21 beard forest tiles, 28 gold, 20 stone, 12 deer, 5 relics");
 console.log("  elevation, terrain connections, and prohibited gameplay modifications: absent");

@@ -25,8 +25,9 @@ Static validators cannot reproduce the Definitive Edition map generator. Complet
 
 ## Resource Pass
 
-- [ ] Confirm every player receives 8 sheep, 2 boar, 4 deer, 6 berries, 15 gold, 9 stone, both wood groups, 4 shore fish, and 6 deep fish.
+- [ ] Confirm every player receives 8 sheep, 2 boar, 4 deer, 6 berries, 15 gold, 9 stone, and both wood groups.
 - [ ] Confirm each side's ten fish are spread across five distinct fixed parcels rather than clustered into one shoal.
+- [ ] Confirm another 28 deep fish occupy 14 distinct mirrored parcels around the upper and lower sea, for 48 fish total.
 - [ ] Confirm the central island contains four 7-tile gold piles and four 5-tile stone piles.
 - [ ] Confirm the green interior of the hair is dense, contiguous, harvestable forest while its dark shoreline outline remains visible.
 - [ ] Confirm sparse, mirrored trees appear inside the lower black beard and are harvestable without obscuring the beard shape.
@@ -38,7 +39,7 @@ Static validators cannot reproduce the Definitive Edition map generator. Complet
 
 - [ ] Generate at least 20 consecutive 1v1 seeds.
 - [ ] Confirm every starting unit, home resource, central resource, fish group, and relic appears in every seed.
-- [ ] Confirm neither Town Center has a blocked exit or trapped villagers.
+- [ ] Confirm neither Town Center has a blocked exit and all nine villagers can walk out of their protected clearing without chopping a tree.
 - [ ] Confirm both Transport Ships spawn in navigable water close to their owner.
 - [ ] Confirm both seven-tile beach banks permit docks and both inset coves remain navigable terrain-1 water.
 - [ ] Confirm the sea remains fully connected in every seed.
